@@ -2,7 +2,7 @@
 # The password here is for local development only. Production settings live in deploy/.
 services:
   postgres:
-    image: 'postgres:18'
+    image: 'postgres:19'
     environment:
       - 'POSTGRES_DB=rhizoma'
       - 'POSTGRES_USER=rhizoma'
