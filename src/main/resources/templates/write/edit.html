@@ -44,6 +44,8 @@
 		</form>
 		<p th:if="${post != null}"><a th:href="@{/write/posts/{id}/delete(id=${post.id()})}">Delete this post</a></p>
 
+		<p><a th:href="@{/write/images}" target="_blank">Upload an image</a> (opens in a new tab, so nothing here is lost)</p>
+
 		<details class="help">
 			<summary>Markdown in short</summary>
 			<pre>*italic*   **bold**   [a link](https://example.org)

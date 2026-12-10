@@ -10,7 +10,8 @@ RUN ./gradlew --no-daemon bootJar
 
 # Run stage: only the Java runtime and the jar, running as an unprivileged user.
 FROM eclipse-temurin:25-jre
-RUN useradd --system --no-create-home rhizoma
+RUN useradd --system --no-create-home rhizoma \
+	&& mkdir -p /data/images && chown rhizoma /data/images
 WORKDIR /app
 COPY --from=build /workspace/build/libs/*.jar app.jar
 USER rhizoma

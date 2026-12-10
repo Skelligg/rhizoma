@@ -30,6 +30,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.commonmark:commonmark:0.24.0")
+	implementation("com.drewnoakes:metadata-extractor:2.19.0")
 	implementation("org.springframework.modulith:spring-modulith-starter-core")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 	runtimeOnly("org.postgresql:postgresql")

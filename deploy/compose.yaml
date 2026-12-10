@@ -30,8 +30,11 @@ services:
       RHIZOMA_OWNER_PASSWORD: ${OWNER_PASSWORD:?set OWNER_PASSWORD in deploy/.env}
       RHIZOMA_OWNER_LOGINATTEMPTS: ${OWNER_LOGIN_ATTEMPTS:?set OWNER_LOGIN_ATTEMPTS in deploy/.env}
       RHIZOMA_OWNER_LOGINWINDOW: ${OWNER_LOGIN_WINDOW:?set OWNER_LOGIN_WINDOW in deploy/.env}
+      RHIZOMA_IMAGES_DIRECTORY: /data/images
       # The application sits behind Caddy and trusts the address and scheme Caddy passes on.
       SERVER_FORWARD_HEADERS_STRATEGY: native
+    volumes:
+      - images-data:/data/images
     depends_on:
       postgres:
         condition: service_healthy
@@ -55,3 +58,4 @@ volumes:
   caddy-data:
   caddy-config:
   postgres-data:
+  images-data:
