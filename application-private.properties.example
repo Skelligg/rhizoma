@@ -9,3 +9,9 @@ rhizoma.owner.password=
 # How many wrong passwords one address may send within the window (for example 15m).
 rhizoma.owner.login-attempts=
 rhizoma.owner.login-window=
+
+# Comments: how many one address may send within the window, and how many seconds a
+# comment form must have been open before it is sent.
+rhizoma.comments.per-address=
+rhizoma.comments.window=
+rhizoma.comments.min-seconds=

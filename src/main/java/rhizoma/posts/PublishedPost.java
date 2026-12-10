@@ -8,9 +8,10 @@ import java.util.Locale;
 /**
  * A post as readers see it.
  *
+ * @param id the post's number in the database, for other sections that refer to a post
  * @param bodyHtml the body, already turned into safe HTML
  */
-public record PublishedPost(String slug, String title, String bodyHtml, Instant publishedAt) {
+public record PublishedPost(long id, String slug, String title, String bodyHtml, Instant publishedAt) {
 
 	private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 		.withZone(ZoneOffset.UTC);

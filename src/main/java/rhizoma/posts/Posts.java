@@ -58,7 +58,7 @@ public class Posts {
 	}
 
 	private PublishedPost toPublished(Post post) {
-		return new PublishedPost(post.slug(), post.title(), markdown.toHtml(post.bodyMarkdown()), post.publishedAt());
+		return new PublishedPost(post.id(), post.slug(), post.title(), markdown.toHtml(post.bodyMarkdown()), post.publishedAt());
 	}
 
 }

@@ -1,0 +1,355 @@
+package rhizoma.comments;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
+import jakarta.servlet.http.Cookie;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import rhizoma.TestcontainersConfiguration;
+import rhizoma.posts.PostFixtures;
+
+/**
+ * Anonymous comments, as stage 0 of DECISIONS.md describes them: anyone may comment, the site
+ * gives each browser a name, comments with links wait for the owner, and bots are turned away.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class CommentTests {
+
+	@Autowired
+	MockMvcTester mvc;
+
+	@Autowired
+	JdbcClient jdbc;
+
+	@Autowired
+	CommentForms forms;
+
+	@Autowired
+	CommentLimits limits;
+
+	@BeforeEach
+	void aPost() {
+		empty();
+		PostFixtures.published(jdbc, "on-seams", "On seams", "A seam is a decision.",
+				Instant.now().minus(1, ChronoUnit.DAYS));
+	}
+
+	@AfterEach
+	void empty() {
+		jdbc.sql("delete from comment").update();
+		jdbc.sql("delete from commenter").update();
+		jdbc.sql("delete from post").update();
+		limits.forgetAll();
+	}
+
+	// Reading
+
+	@Test
+	void postPageHasACommentFormThatSaysACookieIsSaved() {
+		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk()
+			.bodyText()
+			.contains("action=\"/posts/on-seams/comments\"")
+			.contains("name=\"body\"")
+			.contains("Commenting saves a cookie in this browser so you keep the same name.");
+	}
+
+	@Test
+	void readingAPostWithCommentsSetsNoCookie() {
+		comment("1.1.1.1", null, "A first comment.");
+
+		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk().doesNotContainHeader("Set-Cookie");
+	}
+
+	// Commenting
+
+	@Test
+	void commentAppearsUnderAGivenTwoWordName() {
+		MvcTestResult result = comment("1.1.1.1", null, "Seams are where a garment is decided.");
+
+		assertThat(result).hasStatus3xxRedirection();
+		assertThat(result.getResponse().getRedirectedUrl()).startsWith("/posts/on-seams#comment-");
+		String name = onlyCommenterName();
+		assertThat(name).matches("[a-z]+ [a-z]+");
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.contains("Seams are where a garment is decided.")
+			.contains(name);
+	}
+
+	@Test
+	void firstCommentSetsAPrivateCookie() {
+		Cookie cookie = comment("1.1.1.1", null, "Hello.").getResponse().getCookie(CommenterCookie.NAME);
+
+		assertThat(cookie).isNotNull();
+		assertThat(cookie.isHttpOnly()).isTrue();
+		assertThat(cookie.getMaxAge()).isGreaterThan(30 * 24 * 3600);
+		assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax");
+	}
+
+	@Test
+	void sameBrowserKeepsTheSameName() {
+		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+		comment("1.1.1.2", cookie, "Two.");
+
+		assertThat(jdbc.sql("select count(*) from commenter").query(Long.class).single()).isEqualTo(1);
+		assertThat(jdbc.sql("select count(distinct commenter_id) from comment").query(Long.class).single())
+			.isEqualTo(1);
+	}
+
+	@Test
+	void anotherBrowserGetsAnotherName() {
+		comment("1.1.1.1", null, "One.");
+		comment("1.1.1.2", null, "Two.");
+
+		assertThat(jdbc.sql("select count(distinct name) from commenter").query(Long.class).single()).isEqualTo(2);
+	}
+
+	@Test
+	void pageSaysWhichNameYouCommentAs() {
+		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+
+		assertThat(mvc.get().uri("/posts/on-seams").cookie(cookie)).bodyText()
+			.contains("You comment as <b>" + onlyCommenterName() + "</b>");
+	}
+
+	@Test
+	void htmlInACommentIsShownAsText() {
+		comment("1.1.1.1", null, "<script>alert(1)</script>");
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.doesNotContain("<script>alert")
+			.contains("&lt;script&gt;");
+	}
+
+	@Test
+	void commentWithALinkWaitsForTheOwner() {
+		MvcTestResult result = comment("1.1.1.1", null, "Cheap bags at https://example.org now");
+
+		assertThat(result).hasRedirectedUrl("/posts/on-seams?held=1#comments");
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().doesNotContain("Cheap bags");
+		assertThat(mvc.get().uri("/posts/on-seams?held=1")).bodyText().contains("waits for approval");
+	}
+
+	@Test
+	void addressWithoutHttpAlsoCountsAsALink() {
+		comment("1.1.1.1", null, "Visit www.example.org");
+		comment("1.1.1.2", null, "Visit example.com today");
+
+		assertThat(jdbc.sql("select count(*) from comment where held").query(Long.class).single()).isEqualTo(2);
+	}
+
+	@Test
+	void emptyCommentIsRefused() {
+		assertThat(comment("1.1.1.1", null, "   ")).hasStatusOk().bodyText().contains("The comment is empty.");
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void overlongCommentIsRefusedAndKept() {
+		String text = "a".repeat(CommentService.LONGEST + 1);
+
+		assertThat(comment("1.1.1.1", null, text)).hasStatusOk().bodyText().contains("too long").contains(text);
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void commentOnADraftIsNotPossible() {
+		PostFixtures.draft(jdbc, "unfinished", "Unfinished", "a");
+
+		assertThat(post("/posts/unfinished/comments", "1.1.1.1", null, "Hi.", forms.started(Instant.now().minusSeconds(60)), ""))
+			.hasStatus(404);
+	}
+
+	@Test
+	void unknownPostCannotBeCommentedOn() {
+		assertThat(post("/posts/nothing/comments", "1.1.1.1", null, "Hi.", forms.started(Instant.now().minusSeconds(60)), ""))
+			.hasStatus(404);
+	}
+
+	// Bots
+
+	@Test
+	void filledHiddenFieldIsQuietlyDropped() {
+		MvcTestResult result = post("/posts/on-seams/comments", "1.1.1.1", null, "Buy now.",
+				forms.started(Instant.now().minusSeconds(60)), "https://spam.example");
+
+		assertThat(result).hasStatus3xxRedirection();
+		assertThat(count()).isZero();
+		assertThat(result.getResponse().getCookie(CommenterCookie.NAME)).isNull();
+	}
+
+	@Test
+	void formSentTooQuicklyIsQuietlyDropped() {
+		MvcTestResult result = post("/posts/on-seams/comments", "1.1.1.1", null, "Fast.", forms.started(Instant.now()),
+				"");
+
+		assertThat(result).hasStatus3xxRedirection();
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void formWithoutAValidStartIsSentBackWithTheText() {
+		assertThat(post("/posts/on-seams/comments", "1.1.1.1", null, "My careful words.", "12345.forged", ""))
+			.hasStatusOk()
+			.bodyText()
+			.contains("send it again")
+			.contains("My careful words.");
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void tooManyCommentsFromOneAddressAreRefused() {
+		for (int i = 0; i < 3; i++) {
+			comment("2.2.2.2", null, "Comment " + i);
+		}
+
+		assertThat(comment("2.2.2.2", null, "One more.")).hasStatusOk()
+			.bodyText()
+			.contains("several comments in a short time")
+			.contains("One more.");
+		assertThat(count()).isEqualTo(3);
+		assertThat(comment("2.2.2.3", null, "From elsewhere.")).hasStatus3xxRedirection();
+	}
+
+	@Test
+	void commentSentFromAnotherSiteIsRefused() {
+		assertThat(mvc.post().uri("/posts/on-seams/comments").param("body", "Hi.")
+			.param("started", forms.started(Instant.now().minusSeconds(60))).param("website", "")
+			.header("Origin", "https://evil.example").with(from("1.1.1.1"))).hasStatus(403);
+		assertThat(count()).isZero();
+	}
+
+	// Forgetting
+
+	@Test
+	void forgetMeRemovesTheCookie() {
+		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+
+		MvcTestResult result = mvc.post().uri("/comments/forget").param("post", "on-seams").cookie(cookie).exchange();
+
+		assertThat(result).hasRedirectedUrl("/posts/on-seams#comments");
+		assertThat(result.getResponse().getCookie(CommenterCookie.NAME).getMaxAge()).isZero();
+	}
+
+	// The owner and outsiders
+
+	@Test
+	void outsiderCannotSeeTheCommentsDesk() {
+		assertThat(mvc.get().uri("/write/comments")).hasStatus3xxRedirection().redirectedUrl().endsWith("/login");
+	}
+
+	@Test
+	void outsiderCannotDeleteOrApprove() {
+		comment("1.1.1.1", null, "See https://example.org");
+		long id = onlyCommentId();
+
+		assertThat(mvc.post().uri("/write/comments/" + id + "/approve").with(csrf())).hasStatus3xxRedirection();
+		assertThat(mvc.post().uri("/write/comments/" + id + "/delete").with(csrf())).hasStatus3xxRedirection();
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isTrue();
+		assertThat(count()).isEqualTo(1);
+	}
+
+	@Test
+	void ownerSeesHeldCommentsOnTheDesk() {
+		comment("1.1.1.1", null, "See https://example.org");
+
+		assertThat(mvc.get().uri("/write/comments").with(owner())).hasStatusOk()
+			.bodyText()
+			.contains("See https://example.org")
+			.contains("On seams");
+	}
+
+	@Test
+	void ownerSeesHeldCommentsOnThePostPage() {
+		comment("1.1.1.1", null, "See https://example.org");
+
+		assertThat(mvc.get().uri("/posts/on-seams").with(owner())).bodyText()
+			.contains("See https://example.org")
+			.contains("Approve");
+	}
+
+	@Test
+	void approvedCommentAppearsForEveryone() {
+		comment("1.1.1.1", null, "See https://example.org");
+
+		mvc.post().uri("/write/comments/" + onlyCommentId() + "/approve").with(owner()).with(csrf()).exchange();
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("See https://example.org");
+	}
+
+	@Test
+	void ownerDeletesAComment() {
+		comment("1.1.1.1", null, "Rude words.");
+
+		assertThat(mvc.post().uri("/write/comments/" + onlyCommentId() + "/delete").with(owner()).with(csrf()))
+			.hasStatus3xxRedirection();
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void ownerCommentsAsTheSiteAndIsNeverHeld() {
+		MvcTestResult result = mvc.post().uri("/posts/on-seams/comments").param("body", "Thanks, see https://example.org")
+			.param("started", forms.started(Instant.now())).param("website", "").with(owner()).with(from("9.9.9.9"))
+			.exchange();
+
+		assertThat(result).hasStatus3xxRedirection();
+		assertThat(result.getResponse().getCookie(CommenterCookie.NAME)).isNull();
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.contains("Thanks, see https://example.org")
+			.contains("rhizoma");
+	}
+
+	private MvcTestResult comment(String address, Cookie cookie, String body) {
+		return post("/posts/on-seams/comments", address, cookie, body, forms.started(Instant.now().minusSeconds(60)), "");
+	}
+
+	private MvcTestResult post(String uri, String address, Cookie cookie, String body, String started, String website) {
+		var request = mvc.post().uri(uri).param("body", body).param("started", started).param("website", website)
+			.with(from(address));
+		if (cookie != null) {
+			request = request.cookie(cookie);
+		}
+		return request.exchange();
+	}
+
+	private String onlyCommenterName() {
+		return jdbc.sql("select name from commenter").query(String.class).single();
+	}
+
+	private long onlyCommentId() {
+		return jdbc.sql("select id from comment").query(Long.class).single();
+	}
+
+	private long count() {
+		return jdbc.sql("select count(*) from comment").query(Long.class).single();
+	}
+
+	private static RequestPostProcessor owner() {
+		return user("owner").roles("OWNER");
+	}
+
+	private static RequestPostProcessor from(String address) {
+		return request -> {
+			request.setRemoteAddr(address);
+			return request;
+		};
+	}
+
+}
