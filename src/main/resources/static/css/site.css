@@ -114,3 +114,21 @@ button {
 	border: 1px solid var(--rule);
 	padding: 0.4em 0.6em;
 }
+
+.owner-list {
+	padding-left: 1.2em;
+}
+
+.owner-list li {
+	margin-bottom: 0.4em;
+}
+
+.preview {
+	border: 1px dashed var(--rule);
+	padding: 0 1em;
+	margin-bottom: 1.5em;
+}
+
+.buttons button {
+	margin-right: 0.5em;
+}

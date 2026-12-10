@@ -28,6 +28,37 @@ class Post {
 	protected Post() {
 	}
 
+	Post(String slug, String title, String bodyMarkdown) {
+		this.slug = slug;
+		this.title = title;
+		this.bodyMarkdown = bodyMarkdown;
+	}
+
+	Long id() {
+		return id;
+	}
+
+	void rewrite(String slug, String title, String bodyMarkdown) {
+		this.slug = slug;
+		this.title = title;
+		this.bodyMarkdown = bodyMarkdown;
+	}
+
+	/** Makes the post public from this moment, unless it already has a publish time. */
+	void publish(Instant now) {
+		if (publishedAt == null) {
+			publishedAt = now;
+		}
+	}
+
+	void unpublish() {
+		publishedAt = null;
+	}
+
+	boolean isDraft() {
+		return publishedAt == null;
+	}
+
 	String slug() {
 		return slug;
 	}

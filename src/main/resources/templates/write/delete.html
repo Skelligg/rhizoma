@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Delete a post · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<h1 th:text="|Delete “${post.title()}”?|">Delete “Title”?</h1>
+		<p>The post and everything on its page go for good. This cannot be undone.</p>
+		<form method="post" th:action="@{/write/posts/{id}/delete(id=${post.id()})}">
+			<p><button type="submit">Delete it</button> <a th:href="@{/write/posts/{id}/edit(id=${post.id()})}">Keep it</a></p>
+		</form>
+	</main>
+</body>
+</html>
