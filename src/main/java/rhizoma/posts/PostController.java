@@ -28,16 +28,8 @@ class PostController {
 		PublishedPost post = posts.publishedBySlug(slug)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		model.addAttribute("post", post);
-		model.addAttribute("previous", posts.previous(post).orElse(null));
-		model.addAttribute("next", posts.next(post).orElse(null));
 		sections.forEach(section -> section.addTo(post, model, request));
 		return "post";
-	}
-
-	/** Opens a published post chosen at random, or the front page when there is none. */
-	@GetMapping("/random")
-	String random() {
-		return posts.randomSlug().map(slug -> "redirect:/posts/" + slug).orElse("redirect:/");
 	}
 
 }

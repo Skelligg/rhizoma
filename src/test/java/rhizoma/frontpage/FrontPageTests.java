@@ -50,7 +50,10 @@ class FrontPageTests {
 	void isOnlyAListOfTitles() {
 		PostFixtures.published(jdbc, "newer", "The newer post", "The body.", Instant.parse("2026-02-20T09:00:00Z"));
 
-		assertThat(body("/")).doesNotContain("20 February 2026").doesNotContain("The body.");
+		assertThat(body("/")).doesNotContain("20 February 2026")
+			.doesNotContain("The body.")
+			.doesNotContain("/subscribe")
+			.doesNotContain("<footer");
 	}
 
 	@Test

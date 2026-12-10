@@ -16,23 +16,7 @@
 			<div class="post-body" th:utext="${post.bodyHtml()}">Body</div>
 		</article>
 
-		<!--/* Turning pages shows no titles, like a book: you find out by turning. */-->
-		<nav class="onward" aria-label="Other posts">
-			<p class="turn">
-				<a th:if="${previous}" th:href="@{/posts/{slug}(slug=${previous.slug()})}" rel="prev">&larr; Previous page</a>
-				<span th:unless="${previous}">This is the first page.</span>
-				<a th:if="${next}" th:href="@{/posts/{slug}(slug=${next.slug()})}" rel="next">Next page &rarr;</a>
-				<span th:unless="${next}">This is the newest page.</span>
-			</p>
-			<p><a th:href="@{/random}" rel="nofollow">Open a random page</a></p>
-		</nav>
-
 		<section th:replace="~{comments/fragments :: comments}"></section>
 	</main>
-
-	<footer>
-		<p><a th:href="@{/}">All posts</a></p>
-		<form th:replace="~{subscribers/fragments :: signup}"></form>
-	</footer>
 </body>
 </html>

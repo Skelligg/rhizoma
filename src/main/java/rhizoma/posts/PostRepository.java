@@ -13,13 +13,6 @@ interface PostRepository extends Repository<Post, Long> {
 
 	Optional<Post> findBySlugAndPublishedAtLessThanEqual(String slug, Instant moment);
 
-	/** The post published just before the given moment. */
-	Optional<Post> findFirstByPublishedAtLessThanOrderByPublishedAtDesc(Instant moment);
-
-	/** The post published just after {@code after}, if it is already public at {@code now}. */
-	Optional<Post> findFirstByPublishedAtGreaterThanAndPublishedAtLessThanEqualOrderByPublishedAtAsc(Instant after,
-			Instant now);
-
 	Post save(Post post);
 
 	void delete(Post post);
@@ -33,8 +26,5 @@ interface PostRepository extends Repository<Post, Long> {
 	/** Every post for the owner's list: drafts first, then the newest. */
 	@Query("select p from Post p order by p.publishedAt desc nulls first, p.id desc")
 	List<Post> findAllForOwner();
-
-	@Query(value = "select slug from post where published_at <= :now order by random() limit 1", nativeQuery = true)
-	Optional<String> findRandomPublishedSlug(Instant now);
 
 }
