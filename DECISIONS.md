@@ -12,7 +12,16 @@ The decisions in this file describe the destination. The site is built in waves,
 
 - The owner is the only poster and holds the only login. Research notes go here; YouTube videos drive traffic to the site and can be shared on it.
 - Posts in Markdown with images and click-to-load video.
-- No comments, no accounts, no invite links. (Comments without accounts would mean fighting spam, which is more work than accounts.)
+- No accounts and no invite links.
+- **Anonymous comments** (decided on 2026-12-10, replacing "no comments"), so posts do not go out into a void while accounts are built:
+  - Anyone can comment. Commenters do not type a name: the site gives them one.
+  - A comment appears straight away. A comment that contains a link is held until the owner approves it.
+  - Bots are turned away by checks in the application itself: a hidden field that people never fill in, a minimum time between loading the page and sending the form, and a limit of a few comments per hour from one address. The address is held in memory for that limit and is not stored. No captcha service and nothing from a third party.
+  - The first comment from a browser stores a random number in a cookie, and the site turns that number into a name made of two words (for example "linen heron"). Every later comment from that browser gets the same name. A new device or cleared cookies gives a new name. The cookie is set only when someone sends a comment, never for reading, and is used for nothing else. A line beside the comment button says so, and a link lets the commenter forget the cookie. Nothing about the IP address goes into the name.
+  - The owner can delete any comment and sees a list of held comments to approve or delete.
+  - The owner checks comments by hand, about once a day, with Claude Code's help when wanted. No spam classifier runs in the application.
+  - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over.
+- **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
 - Opt-in email for new posts, and an RSS feed. The email list gathered here becomes the first group to be invited.
 - Charter and privacy page.
 - Public, cached, with a plain typographic look that reads well on a phone.
@@ -57,7 +66,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 **Domain: `rhizoma.eu`.** Chosen on 2026-11-11. The ending is not a statement about the European Union and the site is not meant for Europe only: "Eu" is the nickname of the owner's wife, and the domain is named after her. The site says so on a public page (later in the wiki).
 
-- On the day it was chosen, the registry's DNS had no entry for `rhizoma.eu`, which means it is probably unregistered. The registrar confirms at purchase.
+- The owner has bought it.
 - `.eu` can be registered by residents of the EU or EEA and by EU citizens living anywhere.
 - All site email is sent from this domain.
 
@@ -292,7 +301,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 **First steps, in order:**
 
-1. Buy `rhizoma.eu`, early, so its email reputation can build.
+1. Buy `rhizoma.eu`, early, so its email reputation can build. Done.
 2. Create the public repository with the licence, `CLAUDE.md` and the architecture record.
 3. Project skeleton: Spring Boot, PostgreSQL, containers, and a test pipeline with a first passing test.
 4. Stage 0 features, as small pull requests.
