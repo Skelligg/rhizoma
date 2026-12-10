@@ -32,7 +32,7 @@ class Markdown {
 
 	private static final Set<String> OWN_HOSTS = Set.of("rhizoma.eu", "www.rhizoma.eu");
 
-	private final Parser parser = Parser.builder().build();
+	private final Parser parser = Parser.builder().postProcessor(new Video.Finder()).build();
 
 	private final HtmlRenderer renderer = HtmlRenderer.builder()
 		.escapeHtml(true)
@@ -74,7 +74,7 @@ class Markdown {
 
 		@Override
 		public Set<Class<? extends Node>> getNodeTypes() {
-			return Set.of(Link.class, Image.class);
+			return Set.of(Link.class, Image.class, Video.class);
 		}
 
 		@Override
@@ -84,6 +84,9 @@ class Markdown {
 			}
 			else if (node instanceof Image image) {
 				renderImage(image);
+			}
+			else if (node instanceof Video video) {
+				renderVideo(video);
 			}
 		}
 
@@ -112,6 +115,29 @@ class Markdown {
 				attributes.put("title", image.getTitle());
 			}
 			html.tag("img", context.extendAttributes(image, "img", attributes), true);
+		}
+
+		/**
+		 * A link to the video on YouTube. A small script turns it into the player when clicked;
+		 * until then nothing from YouTube loads.
+		 */
+		private void renderVideo(Video video) {
+			html.line();
+			html.tag("figure", Map.of("class", "video"));
+			Map<String, String> attributes = new LinkedHashMap<>();
+			attributes.put("href", "https://www.youtube.com/watch?v=" + video.id);
+			attributes.put("rel", "nofollow noopener");
+			attributes.put("class", "video-link");
+			attributes.put("data-video", video.id);
+			html.tag("a", attributes);
+			html.text("Play the video on YouTube");
+			html.tag("/a");
+			html.raw(" ");
+			html.tag("span", Map.of("class", "domain"));
+			html.text("(youtube.com)");
+			html.tag("/span");
+			html.tag("/figure");
+			html.line();
 		}
 
 		private void openLink(Node node, String href, String title, boolean outside) {

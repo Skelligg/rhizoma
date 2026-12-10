@@ -88,4 +88,35 @@ class MarkdownTests {
 		assertThat(markdown.toHtml("![x](javascript:alert(1))")).doesNotContain("javascript:");
 	}
 
+	@Test
+	void youTubeAddressOnItsOwnLineBecomesAVideoThatLoadsOnlyAfterAClick() {
+		// Nothing from YouTube loads with the page. Without JavaScript the link opens YouTube.
+		assertThat(markdown.toHtml("Before.\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n\nAfter."))
+			.contains("<figure class=\"video\">")
+			.contains("href=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"")
+			.contains("data-video=\"dQw4w9WgXcQ\"")
+			.contains("Play the video on YouTube")
+			.doesNotContain("<iframe");
+	}
+
+	@Test
+	void otherFormsOfYouTubeAddressAreRecognised() {
+		assertThat(markdown.toHtml("https://youtu.be/dQw4w9WgXcQ")).contains("data-video=\"dQw4w9WgXcQ\"");
+		assertThat(markdown.toHtml("<https://youtube.com/shorts/dQw4w9WgXcQ>")).contains("data-video=\"dQw4w9WgXcQ\"");
+		assertThat(markdown.toHtml("https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s"))
+			.contains("data-video=\"dQw4w9WgXcQ\"");
+	}
+
+	@Test
+	void youTubeLinkInsideASentenceStaysALink() {
+		assertThat(markdown.toHtml("Watch [this](https://youtu.be/dQw4w9WgXcQ) first."))
+			.doesNotContain("data-video")
+			.contains("(youtu.be)");
+	}
+
+	@Test
+	void otherAddressOnItsOwnLineStaysText() {
+		assertThat(markdown.toHtml("https://example.org/page")).doesNotContain("data-video").doesNotContain("<figure");
+	}
+
 }
