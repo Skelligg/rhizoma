@@ -15,3 +15,7 @@ rhizoma.owner.login-window=
 rhizoma.comments.per-address=
 rhizoma.comments.window=
 rhizoma.comments.min-seconds=
+
+# Email sign-up: how many sign-ups one address may send within the window.
+rhizoma.subscribers.per-address=
+rhizoma.subscribers.window=

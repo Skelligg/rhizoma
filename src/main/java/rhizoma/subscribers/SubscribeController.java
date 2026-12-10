@@ -1,0 +1,104 @@
+package rhizoma.subscribers;
+
+import java.net.URI;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Signing up for new posts by email. Confirming and stopping both show a button first: some mail
+ * programs open every link in an email to check it, and that alone must change nothing.
+ */
+@Controller
+class SubscribeController {
+
+	private final Subscribers subscribers;
+
+	private final SubscribeLimits limits;
+
+	SubscribeController(Subscribers subscribers, SubscribeLimits limits) {
+		this.subscribers = subscribers;
+		this.limits = limits;
+	}
+
+	@PostMapping("/subscribe")
+	String subscribe(@RequestParam(defaultValue = "") String email, @RequestParam(defaultValue = "") String website,
+			HttpServletRequest request, Model model) {
+		if (!fromThisSite(request)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+		}
+		if (!website.isEmpty()) {
+			return "subscribers/check-inbox";
+		}
+		var address = Subscribers.normalise(email);
+		if (address.isEmpty()) {
+			model.addAttribute("message", "That does not look like an email address.");
+			model.addAttribute("email", email);
+			return "subscribers/problem";
+		}
+		if (!limits.tryRecord(request.getRemoteAddr())) {
+			model.addAttribute("message", "This address has signed up several times in a short time. Please try again later.");
+			model.addAttribute("email", email);
+			return "subscribers/problem";
+		}
+		subscribers.signUp(address.get());
+		return "subscribers/check-inbox";
+	}
+
+	@GetMapping("/subscribe/confirm")
+	String confirmPage(@RequestParam String token, Model model) {
+		known(token);
+		model.addAttribute("token", token);
+		return "subscribers/confirm";
+	}
+
+	@PostMapping("/subscribe/confirm")
+	String confirm(@RequestParam String token) {
+		if (!subscribers.confirm(token)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return "subscribers/confirmed";
+	}
+
+	@GetMapping("/unsubscribe")
+	String unsubscribePage(@RequestParam String token, Model model) {
+		known(token);
+		model.addAttribute("token", token);
+		return "subscribers/unsubscribe";
+	}
+
+	/** Also the one-click address that mail programs post to. */
+	@PostMapping("/unsubscribe")
+	String unsubscribe(@RequestParam String token) {
+		subscribers.unsubscribe(token);
+		return "subscribers/unsubscribed";
+	}
+
+	private void known(String token) {
+		if (!subscribers.exists(token)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+	}
+
+	/** A sign-up sent from another site's page is refused. */
+	private static boolean fromThisSite(HttpServletRequest request) {
+		String origin = request.getHeader("Origin");
+		if (origin == null) {
+			return true;
+		}
+		try {
+			return request.getServerName().equalsIgnoreCase(URI.create(origin).getHost());
+		}
+		catch (IllegalArgumentException ex) {
+			return false;
+		}
+	}
+
+}
