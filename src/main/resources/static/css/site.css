@@ -217,10 +217,24 @@ button {
 	padding: 0.2em;
 }
 
-/* "Leave a comment" looks like a button and opens the form below it. */
-.leave-comment {
-	margin-top: 2em;
+/*
+ * A post page fills at least the screen, and the comments sit at its foot: at the bottom of
+ * the screen when the post is short, and well clear of the text when it is long.
+ * The body's own padding (1.5em above, 3em below) is taken off so a short post does not scroll.
+ */
+.post-page {
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100vh - 4.5em);
+	min-height: calc(100svh - 4.5em);
 }
+
+.post-page .comments {
+	margin-top: auto;
+	padding-top: 6em;
+}
+
+/* "Leave a comment" looks like a button and opens the form below it. */
 
 .leave-comment summary {
 	display: inline-block;

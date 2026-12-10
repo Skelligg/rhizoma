@@ -8,7 +8,7 @@
 	<script th:src="@{/js/video.js}" defer></script>
 </head>
 <body>
-	<main>
+	<main class="post-page">
 		<article class="post">
 			<h1 th:text="${post.title()}">Title</h1>
 			<p class="meta"><time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
