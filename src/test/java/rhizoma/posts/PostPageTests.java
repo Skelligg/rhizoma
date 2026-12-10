@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,21 @@ class PostPageTests {
 
 	@Autowired
 	JdbcClient jdbc;
+
+	@Test
+	void readingSetsNoCookie() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "a", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk().doesNotContainHeader("Set-Cookie");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerCanReadAPublishedPost() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "a", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk().bodyText().contains("On seams");
+	}
 
 	@Test
 	void outsiderCanReadAPublishedPost() {

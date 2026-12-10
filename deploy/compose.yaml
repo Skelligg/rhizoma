@@ -26,6 +26,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rhizoma
       SPRING_DATASOURCE_USERNAME: rhizoma
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      RHIZOMA_OWNER_USERNAME: ${OWNER_USERNAME:?set OWNER_USERNAME in deploy/.env}
+      RHIZOMA_OWNER_PASSWORD: ${OWNER_PASSWORD:?set OWNER_PASSWORD in deploy/.env}
+      RHIZOMA_OWNER_LOGINATTEMPTS: ${OWNER_LOGIN_ATTEMPTS:?set OWNER_LOGIN_ATTEMPTS in deploy/.env}
+      RHIZOMA_OWNER_LOGINWINDOW: ${OWNER_LOGIN_WINDOW:?set OWNER_LOGIN_WINDOW in deploy/.env}
       # The application sits behind Caddy and trusts the address and scheme Caddy passes on.
       SERVER_FORWARD_HEADERS_STRATEGY: native
     depends_on:

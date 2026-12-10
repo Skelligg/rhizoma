@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,6 +70,21 @@ class FrontPageTests {
 	@Test
 	void saysSoWhenThereAreNoPosts() {
 		assertThat(body("/")).contains("Nothing published yet.");
+	}
+
+	@Test
+	void readingSetsNoCookie() {
+		PostFixtures.published(jdbc, "newer", "The newer post", "b", Instant.parse("2026-02-20T09:00:00Z"));
+
+		assertThat(mvc.get().uri("/")).hasStatusOk().doesNotContainHeader("Set-Cookie");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerCanReadTheFrontPage() {
+		PostFixtures.published(jdbc, "newer", "The newer post", "b", Instant.parse("2026-02-20T09:00:00Z"));
+
+		assertThat(mvc.get().uri("/")).hasStatusOk().bodyText().contains("The newer post");
 	}
 
 	private String body(String uri) {

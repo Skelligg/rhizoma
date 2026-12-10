@@ -20,6 +20,8 @@ You need Java 21 or newer (the build downloads Java 25 itself) and Docker.
 ./gradlew bootRun    # run the site at http://localhost:8080
 ```
 
+Before the first `bootRun`, copy `application-private.properties.example` to `application-private.properties` and fill it in. It holds the owner's password and the anti-abuse limits, and is never committed. The owner signs in at `/login`.
+
 To run the full stack as it runs on a server, with Caddy in front:
 
 ```
