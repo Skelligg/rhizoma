@@ -10,6 +10,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -42,18 +43,23 @@ class Outbox {
 
 	private final Clock clock;
 
+	private final boolean mailHostSet;
+
 	private boolean warned;
 
-	Outbox(JdbcClient jdbc, ObjectProvider<JavaMailSender> mailSender, SubscriberProperties properties, Clock clock) {
+	Outbox(JdbcClient jdbc, ObjectProvider<JavaMailSender> mailSender, SubscriberProperties properties, Clock clock,
+			@Value("${spring.mail.host:}") String mailHost) {
 		this.jdbc = jdbc;
 		this.mailSender = mailSender;
 		this.properties = properties;
 		this.clock = clock;
+		this.mailHostSet = !mailHost.isBlank();
 	}
 
 	@Transactional
 	void sendWaiting() {
-		JavaMailSender sender = mailSender.getIfAvailable();
+		// On the server the host is present but empty until an email service is chosen.
+		JavaMailSender sender = mailHostSet ? mailSender.getIfAvailable() : null;
 		if (sender == null) {
 			if (!warned) {
 				log.info("No email service is set up (spring.mail.host), so emails wait in the outbox.");
