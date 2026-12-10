@@ -7,6 +7,7 @@
 	<link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
+	<nav th:replace="~{owner/bar :: bar(null)}"></nav>
 	<main>
 		<p th:if="${posts.isEmpty()}">Nothing published yet.</p>
 		<!--/* Only the titles, newest first. */-->

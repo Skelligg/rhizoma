@@ -251,3 +251,29 @@ button {
 .leave-comment[open] summary {
 	margin-bottom: 1em;
 }
+
+/* The owner's bar at the top of the site's pages. Readers never get it. */
+.owner-bar {
+	font-size: 0.8em;
+	color: var(--quiet);
+	margin: -0.8em 0 1.5em;
+}
+
+.owner-bar a,
+.owner-bar form {
+	margin-right: 1em;
+}
+
+.owner-bar form {
+	display: inline;
+}
+
+.owner-bar button {
+	font: inherit;
+	color: #0000ee;
+	background: none;
+	border: 0;
+	padding: 0;
+	text-decoration: underline;
+	cursor: pointer;
+}
