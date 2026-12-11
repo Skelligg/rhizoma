@@ -25,14 +25,23 @@ class NamesTests {
 	}
 
 	@Test
-	void nameIsTwoLowercaseWords() {
-		seeds(2000).forEach(seed -> assertThat(Names.forSeed(seed, 0).name()).matches("[a-z]{3,12} [a-z]{3,12}"));
+	void nameIsTwoLowercaseWordsAndADigit() {
+		seeds(2000).forEach(seed -> assertThat(Names.forSeed(seed, 0).name()).matches("[a-z]{3,12} [a-z]{3,12} [0-9]"));
+	}
+
+	@Test
+	void digitsVary() {
+		Set<String> digits = new HashSet<>();
+		seeds(200).forEach(seed -> digits.add(Names.forSeed(seed, 0).name().substring(Names.forSeed(seed, 0).name().length() - 1)));
+
+		assertThat(digits).hasSize(10);
 	}
 
 	@Test
 	void eachWordStartsSharpAndEndsHard() {
 		seeds(2000).forEach(seed -> {
-			for (String word : Names.forSeed(seed, 0).name().split(" ")) {
+			String[] parts = Names.forSeed(seed, 0).name().split(" ");
+			for (String word : new String[] { parts[0], parts[1] }) {
 				assertThat(Names.ONSETS).anyMatch(word::startsWith);
 				assertThat(Names.CODAS).anyMatch(word::endsWith);
 			}
@@ -50,7 +59,7 @@ class NamesTests {
 	@Test
 	void namesNeverContainBlockedWords() {
 		seeds(50_000).forEach(seed -> {
-			String name = Names.forSeed(seed, 0).name().replace(" ", "");
+			String name = Names.forSeed(seed, 0).name().replaceAll("[ 0-9]", "");
 			assertThat(Names.BLOCKED).noneMatch(name::contains);
 		});
 	}

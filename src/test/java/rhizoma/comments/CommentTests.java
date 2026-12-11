@@ -89,13 +89,13 @@ class CommentTests {
 	// Commenting
 
 	@Test
-	void commentAppearsUnderAGivenTwoWordName() {
+	void commentAppearsUnderAGivenName() {
 		MvcTestResult result = comment("1.1.1.1", null, "Seams are where a garment is decided.");
 
 		assertThat(result).hasStatus3xxRedirection();
 		assertThat(result.getResponse().getRedirectedUrl()).startsWith("/posts/on-seams#comment-");
 		String name = onlyCommenterName();
-		assertThat(name).matches("[a-z]+ [a-z]+");
+		assertThat(name).matches("[a-z]+ [a-z]+ [0-9]");
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.contains("Seams are where a garment is decided.")
 			.contains(name);

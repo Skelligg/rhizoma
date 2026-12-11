@@ -11,7 +11,7 @@ import java.util.SplittableRandom;
 /**
  * Names and colours for commenters, grown from the random number in their cookie.
  * <p>
- * A name is two made-up words, for example "zvarok pselyx". Each word opens on a hiss or a click
+ * A name is two made-up words and a digit, for example "zvarok pselyx 7". Each word opens on a hiss or a click
  * (s, z, x, k, q, p, t, v, or a dense cluster like dn, ps, skr), moves through a resonant middle,
  * and snaps shut on a hard ending. The colour is a hue from the whole wheel, darkened until it
  * reads clearly on white.
@@ -51,7 +51,9 @@ final class Names {
 	 */
 	static Given forSeed(String seed, int attempt) {
 		SplittableRandom random = new SplittableRandom(seedNumber(seed + ":" + attempt));
-		return new Given(word(random) + " " + word(random), colour(random));
+		String words = word(random) + " " + word(random);
+		String colour = colour(random);
+		return new Given(words + " " + random.nextInt(10), colour);
 	}
 
 	/**
