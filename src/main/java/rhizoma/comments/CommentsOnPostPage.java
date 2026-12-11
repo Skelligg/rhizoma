@@ -27,8 +27,10 @@ class CommentsOnPostPage implements PostPageSection {
 		boolean owner = OwnerView.showsOwnerTools(request);
 		model.addAttribute("comments", comments.forPost(post.id(), owner));
 		model.addAttribute("commentStarted", forms.started());
-		model.addAttribute("commenterName", owner ? CommentService.OWNER_NAME
-				: CommenterCookie.token(request).flatMap(comments::nameFor).orElse(null));
+		Names.Given commenter = owner ? new Names.Given(CommentService.OWNER_NAME, null)
+				: CommenterCookie.token(request).flatMap(comments::nameFor).orElse(null);
+		model.addAttribute("commenterName", commenter == null ? null : commenter.name());
+		model.addAttribute("commenterColour", commenter == null ? null : commenter.colour());
 		model.addAttribute("commentingAsOwner", owner);
 		model.addAttribute("commentHeld", request.getParameter("held") != null);
 	}

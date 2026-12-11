@@ -34,8 +34,8 @@ class CommentService {
 		.withZone(ZoneOffset.UTC);
 
 	/** A comment as a page shows it. */
-	record Shown(long id, String name, boolean byOwner, String body, String date, boolean held, String postSlug,
-			String postTitle) {
+	record Shown(long id, String name, String colour, boolean byOwner, String body, String date, boolean held,
+			String postSlug, String postTitle) {
 	}
 
 	/** What happened to a comment that was sent. */
@@ -51,7 +51,7 @@ class CommentService {
 	}
 
 	private static final String SELECT = """
-			select c.id, coalesce(m.name, '%s') as name, c.commenter_id is null as by_owner, c.body, c.created_at,
+			select c.id, coalesce(m.name, '%s') as name, m.colour, c.commenter_id is null as by_owner, c.body, c.created_at,
 			       c.held, p.slug, p.title
 			from comment c
 			join post p on p.id = c.post_id
@@ -59,7 +59,7 @@ class CommentService {
 			""".formatted(OWNER_NAME);
 
 	private static final RowMapper<Shown> SHOWN = (rs, n) -> new Shown(rs.getLong("id"), rs.getString("name"),
-			rs.getBoolean("by_owner"), rs.getString("body"), DATE.format(rs.getTimestamp("created_at").toInstant()),
+			rs.getString("colour"), rs.getBoolean("by_owner"), rs.getString("body"), DATE.format(rs.getTimestamp("created_at").toInstant()),
 			rs.getBoolean("held"), rs.getString("slug"), rs.getString("title"));
 
 	private final JdbcClient jdbc;
@@ -123,10 +123,10 @@ class CommentService {
 	}
 
 	@Transactional(readOnly = true)
-	Optional<String> nameFor(String token) {
-		return jdbc.sql("select name from commenter where token_hash = ?")
+	Optional<Names.Given> nameFor(String token) {
+		return jdbc.sql("select name, colour from commenter where token_hash = ?")
 			.param(CommenterCookie.hash(token))
-			.query(String.class)
+			.query((rs, n) -> new Names.Given(rs.getString("name"), rs.getString("colour")))
 			.optional();
 	}
 
@@ -145,13 +145,16 @@ class CommentService {
 			.optional();
 	}
 
-	/** A new commenter with a name nobody else has. */
+	/**
+	 * A new commenter, with a name and colour grown from their token. If the name is taken, the
+	 * next attempt grows another from the same token.
+	 */
 	private long newCommenter(String tokenHash) {
 		for (int attempt = 0;; attempt++) {
-			String name = attempt < 20 ? Names.random() : Names.withNumber(Names.random());
+			Names.Given given = Names.forSeed(tokenHash, attempt);
 			Optional<Long> id = jdbc
-				.sql("insert into commenter (token_hash, name) values (?, ?) on conflict do nothing returning id")
-				.params(tokenHash, name)
+				.sql("insert into commenter (token_hash, name, colour) values (?, ?, ?) on conflict do nothing returning id")
+				.params(tokenHash, given.name(), given.colour())
 				.query(Long.class)
 				.optional();
 			if (id.isPresent()) {

@@ -130,11 +130,28 @@ class CommentTests {
 	}
 
 	@Test
+	void nameAndColourGrowFromTheCookie() {
+		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+
+		Names.Given expected = Names.forSeed(CommenterCookie.hash(cookie.getValue()), 0);
+		assertThat(onlyCommenterName()).isEqualTo(expected.name());
+		assertThat(onlyCommenterColour()).isEqualTo(expected.colour());
+	}
+
+	@Test
 	void pageSaysWhichNameYouCommentAs() {
 		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
 
 		assertThat(mvc.get().uri("/posts/on-seams").cookie(cookie)).bodyText()
-			.contains("You comment as <b>" + onlyCommenterName() + "</b>");
+			.contains("You comment as <b style=\"color: " + onlyCommenterColour() + "\">" + onlyCommenterName() + "</b>");
+	}
+
+	@Test
+	void commentShowsItsAuthorInTheirColour() {
+		comment("1.1.1.1", null, "One.");
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.contains("<b style=\"color: " + onlyCommenterColour() + "\">" + onlyCommenterName() + "</b>");
 	}
 
 	@Test
@@ -339,6 +356,10 @@ class CommentTests {
 
 	private String onlyCommenterName() {
 		return jdbc.sql("select name from commenter").query(String.class).single();
+	}
+
+	private String onlyCommenterColour() {
+		return jdbc.sql("select colour from commenter").query(String.class).single();
 	}
 
 	private long onlyCommentId() {
