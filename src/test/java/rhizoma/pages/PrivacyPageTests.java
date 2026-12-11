@@ -1,0 +1,73 @@
+package rhizoma.pages;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.transaction.annotation.Transactional;
+
+import rhizoma.TestcontainersConfiguration;
+import rhizoma.posts.PostFixtures;
+
+/**
+ * The privacy page says what the site collects. Anyone can read it. It is linked only from the
+ * comment form, where the site first collects anything.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+@Transactional
+class PrivacyPageTests {
+
+	@Autowired
+	MockMvcTester mvc;
+
+	@Autowired
+	JdbcClient jdbc;
+
+	@Test
+	void outsiderCanReadThePrivacyPage() {
+		assertThat(mvc.get().uri("/privacy")).hasStatusOk()
+			.doesNotContainHeader("Set-Cookie")
+			.bodyText()
+			.contains("<h1>Privacy</h1>")
+			.contains("commenter");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerCanReadThePrivacyPage() {
+		assertThat(mvc.get().uri("/privacy")).hasStatusOk().bodyText().contains("<h1>Privacy</h1>");
+	}
+
+	@Test
+	void namesWhoRunsTheSiteAndHowToReachThem() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("Test Owner")
+			.contains("href=\"mailto:privacy@rhizoma.test\"");
+	}
+
+	@Test
+	void commentFormLinksToThePrivacyPage() throws Exception {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "a", Instant.parse("2026-03-05T10:00:00Z"));
+
+		String page = mvc.get().uri("/posts/on-seams").exchange().getResponse().getContentAsString();
+		String form = page.substring(page.indexOf("<details class=\"leave-comment\""), page.indexOf("</details>"));
+
+		assertThat(form).contains("href=\"/privacy\"").contains(">Privacy</a>");
+	}
+
+	@Test
+	void frontPageDoesNotLinkToThePrivacyPage() {
+		assertThat(mvc.get().uri("/")).bodyText().doesNotContain("/privacy");
+	}
+
+}
