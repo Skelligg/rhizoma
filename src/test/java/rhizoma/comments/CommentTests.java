@@ -312,7 +312,7 @@ class CommentTests {
 	}
 
 	@Test
-	void ownerCommentsAsTheSiteAndIsNeverHeld() {
+	void ownerCommentsUnderTheirHandleAndIsNeverHeld() {
 		MvcTestResult result = mvc.post().uri("/posts/on-seams/comments").param("body", "Thanks, see https://example.org")
 			.param("started", forms.started(Instant.now())).param("website", "").with(owner()).with(from("9.9.9.9"))
 			.exchange();
@@ -321,7 +321,7 @@ class CommentTests {
 		assertThat(result.getResponse().getCookie(CommenterCookie.NAME)).isNull();
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.contains("Thanks, see https://example.org")
-			.contains("rhizoma");
+			.contains("<b class=\"by-owner\">fl4</b>");
 	}
 
 	private MvcTestResult comment(String address, Cookie cookie, String body) {

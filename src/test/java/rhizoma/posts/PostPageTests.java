@@ -55,6 +55,7 @@ class PostPageTests {
 			.bodyText()
 			.contains("<h1>On seams</h1>")
 			.contains("A seam is a <strong>decision</strong>.")
+			.contains("<span>fl4</span> · <time")
 			.contains("5 March 2026");
 	}
 

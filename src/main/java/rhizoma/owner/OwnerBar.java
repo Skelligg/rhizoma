@@ -6,7 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** What the owner's bar at the top of the site's pages needs. Readers never see the bar. */
+/** What the owner's bar at the top of the site's pages needs, and the owner's handle. Readers never see the bar. */
 @ControllerAdvice
 class OwnerBar {
 
@@ -16,6 +16,7 @@ class OwnerBar {
 		model.addAttribute("ownerSignedIn", owner);
 		model.addAttribute("ownerTools", owner && !OwnerView.inReaderView(request));
 		model.addAttribute("currentPath", request.getRequestURI());
+		model.addAttribute("ownerHandle", OwnerView.HANDLE);
 	}
 
 }

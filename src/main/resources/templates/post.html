@@ -12,7 +12,7 @@
 	<main class="post-page">
 		<article class="post">
 			<h1 th:text="${post.title()}">Title</h1>
-			<p class="meta"><time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
+			<p class="meta"><span th:text="${ownerHandle}">fl4</span> · <time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
 			<!--/* bodyHtml is produced by Markdown.toHtml, which escapes any HTML the author wrote. */-->
 			<div class="post-body" th:utext="${post.bodyHtml()}">Body</div>
 		</article>

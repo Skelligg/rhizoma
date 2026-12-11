@@ -12,6 +12,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public final class OwnerView {
 
+	/** The owner's name on the site: under their posts and on their comments. */
+	public static final String HANDLE = "fl4";
+
 	static final String READER_VIEW = OwnerView.class.getName() + ".readerView";
 
 	private OwnerView() {
