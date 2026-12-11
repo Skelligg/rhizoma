@@ -314,6 +314,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 - Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
 - Whether profiles allow custom CSS (a security question).
+- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join.
 
 ## Still open
 
