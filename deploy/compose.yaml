@@ -36,7 +36,6 @@ services:
       RHIZOMA_SUBSCRIBERS_PERADDRESS: ${SUBSCRIBERS_PER_ADDRESS:?set SUBSCRIBERS_PER_ADDRESS in deploy/.env}
       RHIZOMA_SUBSCRIBERS_WINDOW: ${SUBSCRIBERS_WINDOW:?set SUBSCRIBERS_WINDOW in deploy/.env}
       RHIZOMA_SITEURL: https://${SITE_ADDRESS}
-      RHIZOMA_PRIVACY_OWNER: ${PRIVACY_OWNER:?set PRIVACY_OWNER in deploy/.env}
       RHIZOMA_PRIVACY_EMAIL: ${PRIVACY_EMAIL:?set PRIVACY_EMAIL in deploy/.env}
       RHIZOMA_MAIL_FROM: ${MAIL_FROM:-rhizoma <hello@rhizoma.eu>}
       # Until these are set, emails wait in the outbox table and nothing is sent.
