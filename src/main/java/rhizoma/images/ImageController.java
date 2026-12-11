@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -58,6 +59,21 @@ class ImageController {
 		}
 		redirect.addFlashAttribute("message", "Uploaded. Copy its Markdown into a post.");
 		return "redirect:/write/images";
+	}
+
+	/**
+	 * An upload from the button in the editor. Answers with the new image's address as plain
+	 * text, or with the reason it was refused, so the page can put it into the post.
+	 */
+	@PostMapping(path = "/write/images/add", produces = MediaType.TEXT_PLAIN_VALUE)
+	@ResponseBody
+	ResponseEntity<String> add(@RequestParam("file") MultipartFile file) throws IOException {
+		try {
+			return ResponseEntity.ok("/images/" + images.store(file.getOriginalFilename(), file.getBytes()).fileName());
+		}
+		catch (Refused refused) {
+			return ResponseEntity.badRequest().body(refused.getMessage());
+		}
 	}
 
 	@PostMapping("/write/images/{fileName}/delete")

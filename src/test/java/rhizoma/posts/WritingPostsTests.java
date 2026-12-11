@@ -185,6 +185,17 @@ class WritingPostsTests {
 
 	@Test
 	@WithMockUser(roles = "OWNER")
+	void editorOffersAnImageButtonAndKeepsTheLinkForPagesWithoutScripts() {
+		assertThat(mvc.get().uri("/write/posts/new")).hasStatusOk()
+			.bodyText()
+			.contains("Add an image")
+			.contains("data-upload=\"/write/images/add\"")
+			.contains("/js/editor.js")
+			.contains("href=\"/write/images\"");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
 	void editorShowsTheSavedPost() {
 		PostFixtures.draft(jdbc, "notes", "Notes", "The *body*.");
 
