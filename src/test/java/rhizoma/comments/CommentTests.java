@@ -103,7 +103,7 @@ class CommentTests {
 
 	@Test
 	void firstCommentSetsAPrivateCookie() {
-		Cookie cookie = comment("1.1.1.1", null, "Hello.").getResponse().getCookie(CommenterCookie.NAME);
+		Cookie cookie = comment("1.1.1.1", null, "Hello there, everyone.").getResponse().getCookie(CommenterCookie.NAME);
 
 		assertThat(cookie).isNotNull();
 		assertThat(cookie.isHttpOnly()).isTrue();
@@ -113,8 +113,8 @@ class CommentTests {
 
 	@Test
 	void sameBrowserKeepsTheSameName() {
-		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
-		comment("1.1.1.2", cookie, "Two.");
+		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
+		comment("1.1.1.2", cookie, "The second one.");
 
 		assertThat(jdbc.sql("select count(*) from commenter").query(Long.class).single()).isEqualTo(1);
 		assertThat(jdbc.sql("select count(distinct commenter_id) from comment").query(Long.class).single())
@@ -123,15 +123,15 @@ class CommentTests {
 
 	@Test
 	void anotherBrowserGetsAnotherName() {
-		comment("1.1.1.1", null, "One.");
-		comment("1.1.1.2", null, "Two.");
+		comment("1.1.1.1", null, "The first one.");
+		comment("1.1.1.2", null, "The second one.");
 
 		assertThat(jdbc.sql("select count(distinct name) from commenter").query(Long.class).single()).isEqualTo(2);
 	}
 
 	@Test
 	void nameAndColourGrowFromTheCookie() {
-		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 
 		Names.Given expected = Names.forSeed(CommenterCookie.hash(cookie.getValue()), 0);
 		assertThat(onlyCommenterName()).isEqualTo(expected.name());
@@ -140,7 +140,7 @@ class CommentTests {
 
 	@Test
 	void pageSaysWhichNameYouCommentAs() {
-		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 
 		assertThat(mvc.get().uri("/posts/on-seams").cookie(cookie)).bodyText()
 			.contains("You comment as <b style=\"color: " + onlyCommenterColour() + "\">" + onlyCommenterName() + "</b>");
@@ -148,7 +148,7 @@ class CommentTests {
 
 	@Test
 	void commentShowsItsAuthorInTheirColour() {
-		comment("1.1.1.1", null, "One.");
+		comment("1.1.1.1", null, "The first one.");
 
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.contains("<b style=\"color: " + onlyCommenterColour() + "\">" + onlyCommenterName() + "</b>");
@@ -156,7 +156,7 @@ class CommentTests {
 
 	@Test
 	void htmlInACommentIsShownAsText() {
-		comment("1.1.1.1", null, "<script>alert(1)</script>");
+		comment("1.1.1.1", null, "Look at this: <script>alert(1)</script>");
 
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.doesNotContain("<script>alert")
@@ -174,7 +174,7 @@ class CommentTests {
 
 	@Test
 	void addressWithoutHttpAlsoCountsAsALink() {
-		comment("1.1.1.1", null, "Visit www.example.org");
+		comment("1.1.1.1", null, "Go visit www.example.org");
 		comment("1.1.1.2", null, "Visit example.com today");
 
 		assertThat(jdbc.sql("select count(*) from comment where held").query(Long.class).single()).isEqualTo(2);
@@ -184,6 +184,27 @@ class CommentTests {
 	void emptyCommentIsRefused() {
 		assertThat(comment("1.1.1.1", null, "   ")).hasStatusOk().bodyText().contains("The comment is empty.");
 		assertThat(count()).isZero();
+	}
+
+	@Test
+	void commentOfFewerThanThreeWordsIsRefusedAndKept() {
+		assertThat(comment("1.1.1.1", null, "Nice post!")).hasStatusOk()
+			.bodyText()
+			.contains("Please write at least three words.")
+			.contains("Nice post!");
+		assertThat(jdbc.sql("select count(*) from comment").query(Long.class).single()).isZero();
+	}
+
+	@Test
+	void marksWithoutLettersAreNotWords() {
+		assertThat(comment("1.1.1.1", null, "!! ... ??? :)")).hasStatusOk()
+			.bodyText()
+			.contains("Please write at least three words.");
+	}
+
+	@Test
+	void threeWordsAreEnough() {
+		assertThat(comment("1.1.1.1", null, "Beautiful seam work.")).hasStatus3xxRedirection();
 	}
 
 	@Test
@@ -242,15 +263,15 @@ class CommentTests {
 	@Test
 	void tooManyCommentsFromOneAddressAreRefused() {
 		for (int i = 0; i < 3; i++) {
-			comment("2.2.2.2", null, "Comment " + i);
+			comment("2.2.2.2", null, "Comment number " + i + " here.");
 		}
 
-		assertThat(comment("2.2.2.2", null, "One more.")).hasStatusOk()
+		assertThat(comment("2.2.2.2", null, "One more comment.")).hasStatusOk()
 			.bodyText()
 			.contains("several comments in a short time")
-			.contains("One more.");
+			.contains("One more comment.");
 		assertThat(count()).isEqualTo(3);
-		assertThat(comment("2.2.2.3", null, "From elsewhere.")).hasStatus3xxRedirection();
+		assertThat(comment("2.2.2.3", null, "From somewhere else.")).hasStatus3xxRedirection();
 	}
 
 	@Test
@@ -265,7 +286,7 @@ class CommentTests {
 
 	@Test
 	void forgetMeRemovesTheCookie() {
-		Cookie cookie = comment("1.1.1.1", null, "One.").getResponse().getCookie(CommenterCookie.NAME);
+		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 
 		MvcTestResult result = mvc.post().uri("/comments/forget").param("post", "on-seams").cookie(cookie).exchange();
 
@@ -282,7 +303,7 @@ class CommentTests {
 
 	@Test
 	void outsiderCannotDeleteOrApprove() {
-		comment("1.1.1.1", null, "See https://example.org");
+		comment("1.1.1.1", null, "See this: https://example.org");
 		long id = onlyCommentId();
 
 		assertThat(mvc.post().uri("/write/comments/" + id + "/approve").with(csrf())).hasStatus3xxRedirection();
@@ -293,35 +314,35 @@ class CommentTests {
 
 	@Test
 	void ownerSeesHeldCommentsOnTheDesk() {
-		comment("1.1.1.1", null, "See https://example.org");
+		comment("1.1.1.1", null, "See this: https://example.org");
 
 		assertThat(mvc.get().uri("/write/comments").with(owner())).hasStatusOk()
 			.bodyText()
-			.contains("See https://example.org")
+			.contains("See this: https://example.org")
 			.contains("On seams");
 	}
 
 	@Test
 	void ownerSeesHeldCommentsOnThePostPage() {
-		comment("1.1.1.1", null, "See https://example.org");
+		comment("1.1.1.1", null, "See this: https://example.org");
 
 		assertThat(mvc.get().uri("/posts/on-seams").with(owner())).bodyText()
-			.contains("See https://example.org")
+			.contains("See this: https://example.org")
 			.contains("Approve");
 	}
 
 	@Test
 	void approvedCommentAppearsForEveryone() {
-		comment("1.1.1.1", null, "See https://example.org");
+		comment("1.1.1.1", null, "See this: https://example.org");
 
 		mvc.post().uri("/write/comments/" + onlyCommentId() + "/approve").with(owner()).with(csrf()).exchange();
 
-		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("See https://example.org");
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("See this: https://example.org");
 	}
 
 	@Test
 	void ownerDeletesAComment() {
-		comment("1.1.1.1", null, "Rude words.");
+		comment("1.1.1.1", null, "Some rude words.");
 
 		assertThat(mvc.post().uri("/write/comments/" + onlyCommentId() + "/delete").with(owner()).with(csrf()))
 			.hasStatus3xxRedirection();

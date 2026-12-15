@@ -24,6 +24,12 @@ class CommentService {
 	/** The most characters a comment may have. */
 	static final int LONGEST = 5000;
 
+	/** A comment needs a few words, so a bare "nice" or "+1" does not go up. */
+	static final int FEWEST_WORDS = 3;
+
+	/** A word is anything between spaces with at least one letter or digit in it. */
+	private static final Pattern WORD = Pattern.compile("\\S*[\\p{L}\\p{N}]\\S*");
+
 	/** The name the owner's comments appear under. */
 	static final String OWNER_NAME = OwnerView.HANDLE;
 
@@ -80,6 +86,9 @@ class CommentService {
 		}
 		if (text.length() > LONGEST) {
 			return new Outcome.Refused("The comment is too long. Keep it under 5,000 characters.");
+		}
+		if (words(text) < FEWEST_WORDS) {
+			return new Outcome.Refused("Please write at least three words.");
 		}
 		boolean held = !byOwner && LINK.matcher(text).find();
 		Long commenterId = null;
@@ -163,5 +172,9 @@ class CommentService {
 		}
 	}
 
+
+	private static long words(String text) {
+		return WORD.matcher(text).results().count();
+	}
 
 }
