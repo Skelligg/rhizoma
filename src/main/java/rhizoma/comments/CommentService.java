@@ -27,6 +27,19 @@ class CommentService {
 	/** A comment needs a few words, so a bare "nice" or "+1" does not go up. */
 	static final int FEWEST_WORDS = 3;
 
+	/**
+	 * Characters nobody sees: zero-width spaces and joiners, word joiners, byte order marks and the
+	 * controls that turn text direction around. They are used to slip links past checks and to
+	 * scramble how a comment reads, so they are removed.
+	 */
+	private static final Pattern INVISIBLE = Pattern.compile("[\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]");
+
+	/** More accent marks stacked on one letter than any language needs. Kept to the first three. */
+	private static final Pattern STACKED_MARKS = Pattern.compile("(\\p{M}{3})\\p{M}+");
+
+	/** The same text may not be posted again within this time, on any post. */
+	private static final String REPEAT_WINDOW = "30 days";
+
 	/** A word is anything between spaces with at least one letter or digit in it. */
 	private static final Pattern WORD = Pattern.compile("\\S*[\\p{L}\\p{N}]\\S*");
 
@@ -80,7 +93,7 @@ class CommentService {
 	 * @param token the browser's commenter token, if it has one; ignored for the owner
 	 */
 	Outcome comment(long postId, Optional<String> token, String body, boolean byOwner) {
-		String text = body == null ? "" : body.strip();
+		String text = clean(body);
 		if (text.isEmpty()) {
 			return new Outcome.Refused("The comment is empty.");
 		}
@@ -89,6 +102,9 @@ class CommentService {
 		}
 		if (words(text) < FEWEST_WORDS) {
 			return new Outcome.Refused("Please write at least three words.");
+		}
+		if (postedRecently(text)) {
+			return new Outcome.Refused("This comment has already been posted.");
 		}
 		boolean held = !byOwner && LINK.matcher(text).find();
 		Long commenterId = null;
@@ -175,6 +191,26 @@ class CommentService {
 
 	private static long words(String text) {
 		return WORD.matcher(text).results().count();
+	}
+
+	private static String clean(String body) {
+		if (body == null) {
+			return "";
+		}
+		String visible = INVISIBLE.matcher(body).replaceAll("");
+		return STACKED_MARKS.matcher(visible).replaceAll("$1").strip();
+	}
+
+	/** The same words, ignoring case and spacing, already posted recently on any post. */
+	private boolean postedRecently(String text) {
+		return jdbc.sql("""
+				select exists (select 1 from comment
+				               where lower(regexp_replace(body, '\\s+', ' ', 'g')) = ?
+				                 and created_at > now() - interval '%s')
+				""".formatted(REPEAT_WINDOW))
+			.param(text.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT))
+			.query(Boolean.class)
+			.single();
 	}
 
 }

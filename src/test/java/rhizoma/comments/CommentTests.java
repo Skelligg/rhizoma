@@ -208,6 +208,67 @@ class CommentTests {
 	}
 
 	@Test
+	void sameCommentTwiceIsRefused() {
+		comment("1.1.1.1", null, "Seams are where a garment is decided.");
+
+		assertThat(comment("1.1.1.2", null, "  seams are where a   garment is DECIDED. ")).hasStatusOk()
+			.bodyText()
+			.contains("This comment has already been posted.");
+		assertThat(count()).isEqualTo(1);
+	}
+
+	@Test
+	void sameCommentOnAnotherPostIsRefused() {
+		PostFixtures.published(jdbc, "on-wax", "On wax", "a", Instant.parse("2026-03-06T10:00:00Z"));
+		comment("1.1.1.1", null, "Great writing, thank you.");
+
+		assertThat(post("/posts/on-wax/comments", "1.1.1.2", null, "Great writing, thank you.",
+				forms.started(Instant.now().minusSeconds(60)), ""))
+			.hasStatusOk()
+			.bodyText()
+			.contains("This comment has already been posted.");
+	}
+
+	@Test
+	void sameCommentIsAllowedAgainAfterAMonth() {
+		comment("1.1.1.1", null, "Great writing, thank you.");
+		jdbc.sql("update comment set created_at = now() - interval '31 days'").update();
+
+		assertThat(comment("1.1.1.2", null, "Great writing, thank you.")).hasStatus3xxRedirection();
+		assertThat(count()).isEqualTo(2);
+	}
+
+	@Test
+	void invisibleCharactersAreRemoved() {
+		comment("1.1.1.1", null, "Lovely\u200B seam\u2060 work\uFEFF here\u202E.");
+
+		assertThat(jdbc.sql("select body from comment").query(String.class).single()).isEqualTo("Lovely seam work here.");
+	}
+
+	@Test
+	void linkHiddenWithInvisibleCharactersIsStillHeld() {
+		comment("1.1.1.1", null, "Cheap bags at exam\u200Bple.\u200Bcom now");
+
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isTrue();
+	}
+
+	@Test
+	void stackedAccentsAreCut() {
+		comment("1.1.1.1", null, "Z" + "\u0301".repeat(30) + " is far too tall.");
+
+		assertThat(jdbc.sql("select body from comment").query(String.class).single())
+			.isEqualTo("Z" + "\u0301".repeat(3) + " is far too tall.");
+	}
+
+	@Test
+	void ordinaryAccentsStay() {
+		comment("1.1.1.1", null, "Ce\u0301line et Mugler, quelle e\u0301poque.");
+
+		assertThat(jdbc.sql("select body from comment").query(String.class).single())
+			.isEqualTo("Ce\u0301line et Mugler, quelle e\u0301poque.");
+	}
+
+	@Test
 	void overlongCommentIsRefusedAndKept() {
 		String text = "a".repeat(CommentService.LONGEST + 1);
 
