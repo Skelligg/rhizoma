@@ -248,8 +248,9 @@ button {
 	display: none;
 }
 
+/* Once pressed, the button goes away and leaves only the form. Reloading the page closes it. */
 .leave-comment[open] summary {
-	margin-bottom: 1em;
+	display: none;
 }
 
 /* The owner's bar at the top of the site's pages. Readers never get it. */
