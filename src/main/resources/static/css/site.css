@@ -12,10 +12,22 @@ html {
 	color: var(--text);
 }
 
+/*
+ * Sizes grow and shrink with the screen: clamp(smallest, preferred, largest). Text is 16px on a
+ * small phone and reaches 18px on a wide screen.
+ */
 body {
 	margin: 0;
-	padding: 1.5em 1.25em 3em;
-	font: 18px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	padding: 1.5em clamp(0.9em, 4vw, 1.25em) 3em;
+	font: clamp(16px, 15px + 0.35vw, 18px)/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* A long title or word wraps inside the screen instead of running off its edge. */
+h1,
+h2,
+.index a {
+	overflow-wrap: break-word;
+	hyphens: auto;
 }
 
 a {
@@ -40,11 +52,12 @@ footer a {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	font-size: 30px;
+	font-size: clamp(21px, 16px + 2.5vw, 30px);
+	line-height: 1.2;
 }
 
 .index li {
-	margin: 0 0 0.35em;
+	margin: 0 0 0.45em;
 }
 
 /* A post: left-aligned, with a line length that is comfortable to read. */
@@ -54,7 +67,7 @@ footer a {
 }
 
 .post h1 {
-	font-size: 1.6em;
+	font-size: clamp(1.35em, 1.1em + 1vw, 1.6em);
 	line-height: 1.25;
 	margin: 0 0 0.3em;
 }
@@ -337,9 +350,18 @@ button {
 	margin-top: 0.5em;
 }
 
+/* On a phone: a smaller link, and a smaller box in the middle of the screen. */
 @media (max-width: 40em) {
+	.email-link {
+		font-size: 0.75em;
+		right: 0.9em;
+		bottom: 0.75em;
+	}
+
 	.email-box {
 		left: 50%;
-		width: calc(100vw - 2.5em);
+		width: min(17em, calc(100vw - 2em));
+		padding: 0.75em 0.9em;
+		font-size: 0.85em;
 	}
 }
