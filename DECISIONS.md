@@ -16,6 +16,7 @@ The decisions in this file describe the destination. The site is built in waves,
 - **Anonymous comments** (decided on 2026-12-10, replacing "no comments"), so posts do not go out into a void while accounts are built:
   - Anyone can comment. Commenters do not type a name: the site gives them one.
   - A comment appears straight away. A comment that contains a link is held until the owner approves it.
+  - A comment needs at least three words and at most 5,000 characters (decided 2026-12-15).
   - Bots are turned away by checks in the application itself: a hidden field that people never fill in, a minimum time between loading the page and sending the form, and a limit of a few comments per hour from one address. The address is held in memory for that limit and is not stored. No captcha service and nothing from a third party.
   - The first comment from a browser stores a random number in a cookie, and the site grows from that number a name of two made-up words and a digit, and a colour for it (for example "zvarok pselyx 7" in teal). The words follow one sound: each opens on a hiss or a click (s, z, x, k, q, p, or a dense cluster like dn, ps, skr), moves through a resonant middle, and snaps shut on a hard ending. The colour is any hue, darkened until it reads clearly on white. Every later comment from that browser gets the same name and colour. A new device or cleared cookies gives a new name. The cookie is set only when someone sends a comment, never for reading, and is used for nothing else. A line beside the comment button says so, and a link lets the commenter forget the cookie. Nothing about the IP address goes into the name.
   - The owner can delete any comment and sees a list of held comments to approve or delete.
@@ -321,5 +322,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 Product rules: none open. Assumed and not yet confirmed: the site is in English only.
 
 Technical, to be decided when their wave comes: wiki internals, and how likes, reputation and invites are stored and computed.
+
+**What the site counts about readers** (raised 2026-12-15, to be discussed). The owner wants to learn from some data, such as views per post and comments per week, while keeping privacy and transparency first. Not all data is bad data. Still to settle: exactly what is counted, whether anything can recognise a returning visitor (which needs care under EU law, while plain anonymous counts need no consent and no banner), where the numbers are shown and to whom, and what the privacy page says about it. Nothing is counted until this is decided.
 
 Other open points: the visual design (a separate conversation), the number of likes per day, the weights and thresholds of reputation, and the wording of the rules, the charter page and the application prompt.
