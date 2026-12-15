@@ -302,25 +302,27 @@ button {
 	color: var(--quiet);
 }
 
-/* The quiet "Email" link in the bottom right corner of the front page. */
-.email-link {
+/* The quiet "Email" link in the bottom right corner of the reader's pages. */
+.email summary {
 	position: fixed;
 	right: 1.25em;
 	bottom: 1em;
 	font-size: 0.85em;
+	color: var(--quiet);
+	text-decoration: underline;
+	cursor: pointer;
+	list-style: none;
 }
 
-.email-link,
-.email-link:visited {
-	color: var(--quiet);
+.email summary::-webkit-details-marker {
+	display: none;
 }
 
 /*
- * The sign-up box. Hidden until the "Email" link puts #email in the address, then it appears
- * centred in the right half of the page. On a narrow screen it sits in the middle.
+ * The sign-up box, shown while the details element is open. It sits centred in the right half
+ * of the page. On a narrow screen it sits in the middle.
  */
 .email-box {
-	display: none;
 	position: fixed;
 	top: 50%;
 	left: 75%;
@@ -331,10 +333,6 @@ button {
 	background: #fff;
 	border: 1px solid var(--text);
 	text-align: center;
-}
-
-.email-box:target {
-	display: block;
 }
 
 .email-box .signup p {
@@ -352,7 +350,7 @@ button {
 
 /* On a phone: a smaller link, and a smaller box in the middle of the screen. */
 @media (max-width: 40em) {
-	.email-link {
+	.email summary {
 		font-size: 0.75em;
 		right: 0.9em;
 		bottom: 0.75em;

@@ -65,8 +65,8 @@ class PostPageTests {
 
 		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk()
 			.bodyText()
-			.contains("<a class=\"email-link\" href=\"#email\">")
-			.contains("<div class=\"email-box\" id=\"email\">")
+			.contains("<details class=\"email\"><summary>Email</summary>")
+			.contains("<div class=\"email-box\">")
 			.contains("action=\"/subscribe\"")
 			.doesNotContain("_csrf");
 	}

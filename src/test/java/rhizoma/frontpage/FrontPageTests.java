@@ -59,11 +59,12 @@ class FrontPageTests {
 	void offersEmailSignUpInABoxBehindAQuietLink() {
 		String page = body("/");
 
-		assertThat(page).contains("<a class=\"email-link\" href=\"#email\">");
-		String box = page.substring(page.indexOf("<div class=\"email-box\" id=\"email\""));
+		assertThat(page).contains("<details class=\"email\"><summary>Email</summary>");
+		String box = page.substring(page.indexOf("<div class=\"email-box\""));
 		assertThat(box).contains("action=\"/subscribe\"")
 			.contains("type=\"email\"")
-			.contains("Get an email when there is a new post.");
+			.contains("Get an email when there is a new post.")
+			.doesNotContain("Close");
 	}
 
 	@Test

@@ -14,16 +14,15 @@
 	<p><button type="submit">Sign up</button></p>
 </form>
 
-<!--/* The quiet "Email" link in the bottom right corner of the reader's pages, and the sign-up
-       box it opens. The link puts #email in the address, which shows the box, so it works without
-       JavaScript. Uses: emailsStarted. */-->
-<th:block th:fragment="emailBox">
-	<a class="email-link" href="#email">Email</a>
-	<div class="email-box" id="email">
+<!--/* The quiet "Email" link in the bottom right corner of the reader's pages. Pressing it opens
+       the sign-up box, and pressing it again closes it. A details element needs no JavaScript.
+       Uses: emailsStarted. */-->
+<details th:fragment="emailBox" class="email"><summary>Email</summary>
+	<div class="email-box">
 		<form th:replace="~{subscribers/fragments :: signup(${emailsStarted})}"></form>
-		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a> · <a href="#">Close</a></p>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
 	</div>
-</th:block>
+</details>
 
 <!--/* The plain page around each sign-up message. */-->
 <html th:fragment="page(title, content)">

@@ -75,7 +75,7 @@ class PrivacyPageTests {
 	@Test
 	void offersEmailSignUpLikeTheFrontPage() {
 		assertThat(mvc.get().uri("/privacy")).bodyText()
-			.contains("<a class=\"email-link\" href=\"#email\">")
+			.contains("<details class=\"email\"><summary>Email</summary>")
 			.contains("action=\"/subscribe\"");
 	}
 
