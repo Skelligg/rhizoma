@@ -23,7 +23,7 @@ The decisions in this file describe the destination. The site is built in waves,
   - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over. Members choose the colour of their handle (decided 2026-12-11), from colours that read clearly on white.
 - **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
 - Opt-in email for new posts, and an RSS feed. The email list gathered here becomes the first group to be invited.
-- Charter and privacy page.
+- Privacy page. The charter stays in this file, not on the site, until the move to a forum (decided 2026-12-15).
 - Public, cached, with a plain typographic look that reads well on a phone.
 
 **Stage 1: members.** Built while stage 0 runs, and launched when it is ready. Extra features that happen to be finished can ship with it, but stage 1 does not wait for them.
