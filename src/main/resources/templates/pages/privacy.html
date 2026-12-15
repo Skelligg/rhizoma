@@ -11,7 +11,7 @@
 	<main>
 		<article class="post">
 			<h1>Privacy</h1>
-			<p class="meta">Last changed 11 December 2026</p>
+			<p class="meta">Last changed 15 December 2026</p>
 
 			<p>This is a personal site, run by one person, who decides what happens to the little it keeps.
 				Contact <a th:href="|mailto:${privacy.email()}|" th:text="${privacy.email()}">fl4@rhizoma.eu</a>
@@ -55,5 +55,6 @@
 				your country.</p>
 		</article>
 	</main>
+	<th:block th:replace="~{subscribers/fragments :: emailBox}"></th:block>
 </body>
 </html>

@@ -14,6 +14,17 @@
 	<p><button type="submit">Sign up</button></p>
 </form>
 
+<!--/* The quiet "Email" link in the bottom right corner of the reader's pages, and the sign-up
+       box it opens. The link puts #email in the address, which shows the box, so it works without
+       JavaScript. Uses: emailsStarted. */-->
+<th:block th:fragment="emailBox">
+	<a class="email-link" href="#email">Email</a>
+	<div class="email-box" id="email">
+		<form th:replace="~{subscribers/fragments :: signup(${emailsStarted})}"></form>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a> · <a href="#">Close</a></p>
+	</div>
+</th:block>
+
 <!--/* The plain page around each sign-up message. */-->
 <html th:fragment="page(title, content)">
 <head>
