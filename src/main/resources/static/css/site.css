@@ -288,3 +288,58 @@ button {
 .privacy-link a {
 	color: var(--quiet);
 }
+
+/* The quiet "Email" link in the bottom right corner of the front page. */
+.email-link {
+	position: fixed;
+	right: 1.25em;
+	bottom: 1em;
+	font-size: 0.85em;
+}
+
+.email-link,
+.email-link:visited {
+	color: var(--quiet);
+}
+
+/*
+ * The sign-up box. Hidden until the "Email" link puts #email in the address, then it appears
+ * centred in the right half of the page. On a narrow screen it sits in the middle.
+ */
+.email-box {
+	display: none;
+	position: fixed;
+	top: 50%;
+	left: 75%;
+	transform: translate(-50%, -50%);
+	width: min(20em, 44vw);
+	box-sizing: border-box;
+	padding: 1em 1.25em;
+	background: #fff;
+	border: 1px solid var(--text);
+	text-align: center;
+}
+
+.email-box:target {
+	display: block;
+}
+
+.email-box .signup p {
+	margin: 0 0 0.75em;
+}
+
+.email-box .signup input[type="email"] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.email-box .privacy-link {
+	margin-top: 0.5em;
+}
+
+@media (max-width: 40em) {
+	.email-box {
+		left: 50%;
+		width: calc(100vw - 2.5em);
+	}
+}

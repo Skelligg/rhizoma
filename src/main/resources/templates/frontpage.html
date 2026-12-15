@@ -17,5 +17,12 @@
 			</li>
 		</ul>
 	</main>
+	<!--/* A quiet link in the bottom right corner. It opens the box below through the address
+	       (#email), so it works without JavaScript. */-->
+	<a class="email-link" href="#email">Email</a>
+	<div class="email-box" id="email">
+		<form th:replace="~{subscribers/fragments :: signup(${emailsStarted})}"></form>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a> · <a href="#">Close</a></p>
+	</div>
 </body>
 </html>

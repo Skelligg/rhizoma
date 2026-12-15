@@ -52,8 +52,24 @@ class FrontPageTests {
 
 		assertThat(body("/")).doesNotContain("20 February 2026")
 			.doesNotContain("The body.")
-			.doesNotContain("/subscribe")
 			.doesNotContain("<footer");
+	}
+
+	@Test
+	void offersEmailSignUpInABoxBehindAQuietLink() {
+		String page = body("/");
+
+		assertThat(page).contains("<a class=\"email-link\" href=\"#email\">");
+		String box = page.substring(page.indexOf("<div class=\"email-box\" id=\"email\""));
+		assertThat(box).contains("action=\"/subscribe\"")
+			.contains("type=\"email\"")
+			.contains("Get an email when there is a new post.");
+	}
+
+	@Test
+	void emailSignUpSetsNoCookie() {
+		assertThat(mvc.get().uri("/")).hasStatusOk().doesNotContainHeader("Set-Cookie");
+		assertThat(body("/")).doesNotContain("_csrf");
 	}
 
 	@Test
