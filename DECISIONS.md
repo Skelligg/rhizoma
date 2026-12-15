@@ -23,7 +23,8 @@ The decisions in this file describe the destination. The site is built in waves,
   - The owner checks comments by hand, about once a day, with Claude Code's help when wanted. No spam classifier runs in the application.
   - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over. Members choose the colour of their handle (decided 2026-12-11), from colours that read clearly on white.
 - **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
-- Opt-in email for new posts, and an RSS feed. The email list gathered here becomes the first group to be invited.
+- Opt-in email for new posts, and an RSS feed.
+- **Older pieces** (decided 2026-12-15). The owner reworks older notes into posts, as filler for readers who look back and so the site shows content from the first visit. Each gets the date of the video it belonged to, not the day it goes up, and ends with an addendum of the owner's current thoughts. So the editor lets the owner set a past publish date. A post with a past date takes its place in time on the front page, and is not announced by email to subscribers. The email list gathered here becomes the first group to be invited.
 - Privacy page. The charter stays in this file, not on the site, until the move to a forum (decided 2026-12-15).
 - Public, cached, with a plain typographic look that reads well on a phone.
 
@@ -32,14 +33,14 @@ The decisions in this file describe the destination. The site is built in waves,
 - **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with an avatar and short text.
 - **Invite links.** One per video, each with an expiry or a use limit, placed in video descriptions and sent to the email list. A screen for the owner to create them and see how many joined through each. Members who join this way are the founding cohort, sponsored by the owner.
 - **Posts by members**, from the first day, with the same editor. Edit and delete own post.
-- **Comments.** Edit and delete own comment. Replies stay flat until there are enough readers to need nesting (see "Forum shape").
+- **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
 - **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. The owner's posts and members' posts look the same.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
 - **Fixed pages.** Rules, and a contact address for complaints and security reports.
 - **Member rights.** Account deletion works from the first day. Data export is done by hand on request until it is automated.
 - **Backups** must be running before accounts open.
 
-**Later waves**, in the order the need appears: nested comment replies, topic spaces and tags, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
+**Later waves**, in the order the need appears: topic spaces and tags, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
 
 Before the forum wave, recruit five to ten people who commit to posting.
 
@@ -120,7 +121,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - Chronological order: newest post first (decided 2026-12-15, replacing order by recent activity). A new comment does not move a post up. There is no vote-ranked feed.
 - Discovery happens through links. Writers link their posts to other posts, and a reader moves on from one post to the next by following them, as in the diary reading idea. Most readers will not follow every link, and that is fine.
 - Topic-divided spaces, once there are enough posts to need them.
-- Nested comment replies, built when there are enough readers to need them. Reddit's nested comments are the model the owner likes. Reddit is not a model for anything else: the layout has moved away from it.
+- Nested comment replies (stage 1). Reddit's nested comments are the model the owner likes. Reddit is not a model for anything else: the layout has moved away from it.
 
 **Topic spaces.**
 
@@ -218,7 +219,9 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 Decided 2026-12-15, replacing the planned marketplace.
 
 - rhizoma has an open space for designers, especially new and small ones who today show their work only on Instagram. It is a showcase, not a shop: designers handle selling themselves.
-- Each designer can have a page of their own, styled to their brand. The owner builds it with the designer, with AI help, so the designer needs no account and no technical skill.
+- Each designer can have a page of their own, styled to their brand. The designer needs no account and no technical skill.
+- Pages start from one or a few default templates that can be adjusted a little: colours, fonts, the order of sections, images. The owner shows a designer the options as screenshots by email and adjusts the page with them until it fits. No page is built from scratch.
+- The owner is open about the site being programmed with AI help, in general and on a public page, rather than presenting each designer page as an AI build.
 - A page shows the designer's work, the designer's own words about it and where to find them. The "where to find" link is a plain link to their own site or shop. No embedded Instagram, no prices, no drops, no discount codes.
 - Pages are free and are never paid for. The owner chooses whom to feature by the work, as editorial choice.
 - Designers supply their own images with permission, which avoids the copyright problem of runway and editorial photos.
