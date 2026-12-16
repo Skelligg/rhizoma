@@ -10,6 +10,7 @@
 </head>
 <body>
 	<nav th:replace="~{owner/bar :: bar(${post.id()})}"></nav>
+	<a class="home-link" th:href="@{/}">Home</a>
 	<main class="post-page">
 		<article class="post">
 			<h1 th:text="${post.title()}">Title</h1>

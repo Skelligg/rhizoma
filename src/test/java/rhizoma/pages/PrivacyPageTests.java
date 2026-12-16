@@ -80,6 +80,33 @@ class PrivacyPageTests {
 	}
 
 	@Test
+	void namesEveryCookieAndEveryCount() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("<code>commenter</code>", "<code>SESSION</code>")
+			.contains("sign-ups", "sign-in attempts");
+	}
+
+	@Test
+	void saysUnsubscribingDeletesTheAddressAndItsEmails() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("every email to it");
+	}
+
+	@Test
+	void doesNotPromiseThatNoLogExists() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().doesNotContain("keeps no log").contains("error log");
+	}
+
+	@Test
+	void privacyAndPostPagesLinkHome() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "a", Instant.parse("2026-03-05T10:00:00Z"));
+
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<a class=\"home-link\" href=\"/\">Home</a>");
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.contains("<a class=\"home-link\" href=\"/\">Home</a>");
+		assertThat(mvc.get().uri("/")).bodyText().doesNotContain("home-link");
+	}
+
+	@Test
 	void explainsTheEmailList() {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<h2>Email</h2>").contains("confirm");
 	}
