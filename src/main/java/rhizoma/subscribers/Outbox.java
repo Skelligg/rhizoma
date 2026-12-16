@@ -31,6 +31,13 @@ class Outbox {
 
 	private static final int MOST_ATTEMPTS = 10;
 
+	private void forgetOld() {
+		jdbc.sql("delete from outbox where sent_at < ? or (sent_at is null and attempts >= ? and created_at < ?)")
+			.params(Timestamp.from(clock.instant().minus(KEEP_SENT)), MOST_ATTEMPTS,
+					Timestamp.from(clock.instant().minus(KEEP_FAILED)))
+			.update();
+	}
+
 	private record Waiting(long id, String recipient, String subject, String body, String unsubscribeUrl,
 			int attempts) {
 	}
@@ -56,8 +63,14 @@ class Outbox {
 		this.mailHostSet = !mailHost.isBlank();
 	}
 
+	/** Sent emails are kept a week, and emails that kept failing a month, then deleted. */
+	private static final Duration KEEP_SENT = Duration.ofDays(7);
+
+	private static final Duration KEEP_FAILED = Duration.ofDays(30);
+
 	@Transactional
 	void sendWaiting() {
+		forgetOld();
 		// On the server the host is present but empty until an email service is chosen.
 		JavaMailSender sender = mailHostSet ? mailSender.getIfAvailable() : null;
 		if (sender == null) {

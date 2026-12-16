@@ -85,9 +85,12 @@ class SubscribeController {
 		return "subscribers/confirmed";
 	}
 
+	/** An address that is already gone gets the same answer as one just deleted. */
 	@GetMapping("/unsubscribe")
 	String unsubscribePage(@RequestParam String token, Model model) {
-		known(token);
+		if (!subscribers.exists(token)) {
+			return "subscribers/unsubscribed";
+		}
 		model.addAttribute("token", token);
 		return "subscribers/unsubscribe";
 	}

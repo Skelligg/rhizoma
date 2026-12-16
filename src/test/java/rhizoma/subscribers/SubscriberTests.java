@@ -256,6 +256,39 @@ class SubscriberTests {
 	}
 
 	@Test
+	void unsubscribingDeletesEveryEmailToTheAddress() {
+		subscribe("1.1.1.1", "reader@example.org");
+		confirm();
+		publishNewPost("A new post");
+		assertThat(waiting()).isNotEmpty();
+
+		mvc.post().uri("/unsubscribe").param("token", token()).exchange();
+
+		assertThat(jdbc.sql("select count(*) from outbox where recipient = 'reader@example.org'").query(Long.class)
+			.single()).isZero();
+	}
+
+	@Test
+	void unsubscribeLinkOfAnAddressAlreadyGoneSaysItIsDone() {
+		assertThat(mvc.get().uri("/unsubscribe?token=gone")).hasStatusOk().bodyText().contains("will get no more");
+		assertThat(mvc.post().uri("/unsubscribe").param("token", "gone")).hasStatusOk()
+			.bodyText()
+			.contains("will get no more");
+	}
+
+	@Test
+	void sentEmailsAreForgottenAfterAWeek() {
+		jdbc.sql("insert into outbox (recipient, subject, body, sent_at) values ('old@example.org', 's', 'b', now() - interval '8 days')")
+			.update();
+		jdbc.sql("insert into outbox (recipient, subject, body, sent_at) values ('new@example.org', 's', 'b', now() - interval '1 day')")
+			.update();
+
+		outbox.sendWaiting();
+
+		assertThat(jdbc.sql("select recipient from outbox").query(String.class).list()).containsExactly("new@example.org");
+	}
+
+	@Test
 	void mailProgramsCanUnsubscribeWithOneClick() {
 		subscribe("1.1.1.1", "reader@example.org");
 		String token = token();

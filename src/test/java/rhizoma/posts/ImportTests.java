@@ -130,6 +130,67 @@ class ImportTests {
 
 	@Test
 	@WithMockUser(roles = "OWNER")
+	void notesWithDifferentTitlesNeverReplaceEachOther() {
+		importing(note("Шов.md", "The first note."));
+		importing(note("Крой.md", "The second note."));
+
+		assertThat(posts()).isEqualTo(2);
+		assertThat(jdbc.sql("select title from post order by id").query(String.class).list()).containsExactly("Шов", "Крой");
+
+		importing(note("Шов.md", "The first note, again."));
+
+		assertThat(posts()).isEqualTo(2);
+		assertThat(jdbc.sql("select body_markdown from post where title = 'Шов'").query(String.class).single())
+			.isEqualTo("The first note, again.");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void aNoteDoesNotTakeOverAPostWrittenInTheEditorWithAnotherTitle() {
+		PostFixtures.published(jdbc, "on-seams", "On Seams!", "Written in the editor.", Instant.parse("2026-01-01T09:00:00Z"));
+
+		importing(note("On seams.md", "From Obsidian."));
+
+		assertThat(posts()).isEqualTo(2);
+		assertThat(body("on-seams")).isEqualTo("Written in the editor.");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void refusedPictureLeavesNoOtherPictureBehind() {
+		var broken = new MockMultipartFile("files", "broken.png", "image/png", "not a picture".getBytes(StandardCharsets.UTF_8));
+
+		assertThat(importing(note("On seams.md", "![[coat.png]] ![[broken.png]]"), picture("coat.png"), broken))
+			.hasStatusOk()
+			.bodyText()
+			.contains("broken.png");
+		assertThat(images()).isZero();
+		assertThat(posts()).isZero();
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void noteWithOnlyPicturesAndCommentsIsRefusedAndStoresNothing() {
+		assertThat(importing(note("On seams.md", "%%a private comment%%"), picture("coat.png"))).hasStatusOk()
+			.bodyText()
+			.contains("empty");
+		assertThat(images()).isZero();
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void importingAgainReusesTheSamePictures() {
+		importing(note("On seams.md", "First.\n\n![[coat.png]]\n"), picture("coat.png"));
+		String first = body("on-seams");
+
+		importing(note("On seams.md", "Second.\n\n![[coat.png]]\n"), picture("coat.png"));
+
+		assertThat(images()).isOne();
+		assertThat(body("on-seams")).isEqualTo(first.replace("First.", "Second."));
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
 	void importingAgainKeepsAPublishedPostOnTheSite() {
 		PostFixtures.published(jdbc, "on-seams", "On seams", "Old.", Instant.parse("2026-01-01T09:00:00Z"));
 

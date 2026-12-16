@@ -2,6 +2,7 @@ package rhizoma.posts;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -15,9 +16,9 @@ import rhizoma.images.ImageStore;
 import rhizoma.images.ImageStore.NotAnImage;
 
 /**
- * Makes a post from a note written in Obsidian and the pictures it uses. A note whose title
- * matches an existing post's address updates that post instead, so the note stays the copy the
- * owner edits.
+ * Makes a post from a note written in Obsidian and the pictures it uses. A note with the same
+ * title as an existing post updates that post instead, so the note stays the copy the owner
+ * edits. A refused import saves nothing, pictures included.
  */
 @Service
 @Transactional
@@ -72,12 +73,22 @@ class NoteImporter {
 					+ ". Choose them together with the note and import again.");
 		}
 
+		if (note.markdown(Map.of(), name -> Optional.empty()).isBlank()) {
+			return new Refused("The note is empty.");
+		}
+
 		Map<String, String> addresses = new LinkedHashMap<>();
+		List<String> storedNow = new ArrayList<>();
 		for (var picture : pictures.entrySet()) {
 			try {
-				addresses.put(picture.getKey(), images.store(picture.getValue().name(), picture.getValue().bytes()));
+				ImageStore.Stored stored = images.store(picture.getValue().name(), picture.getValue().bytes());
+				addresses.put(picture.getKey(), stored.address());
+				if (stored.created()) {
+					storedNow.add(stored.address());
+				}
 			}
 			catch (NotAnImage refused) {
+				storedNow.forEach(images::delete);
 				return new Refused(picture.getKey() + ": " + refused.getMessage());
 			}
 		}
@@ -85,16 +96,21 @@ class NoteImporter {
 		String body = note.markdown(addresses, name -> repository
 			.findFirstByTitleIgnoreCaseAndPublishedAtLessThanEqualOrderByPublishedAtDesc(name, clock.instant())
 			.map(post -> "/posts/" + post.slug()));
-		if (body.isBlank()) {
-			return new Refused("The note is empty.");
-		}
 
-		String slug = Slugs.fromTitle(note.title());
-		Optional<Post> existing = repository.findBySlug(slug);
-		Post post = existing.orElseGet(() -> new Post(slug, note.title(), body));
-		post.rewrite(slug, note.title(), body);
+		Optional<Post> existing = repository.findFirstByTitleIgnoreCaseOrderByIdAsc(note.title());
+		Post post = existing.orElseGet(() -> new Post(freeSlug(Slugs.fromTitle(note.title())), note.title(), body));
+		post.rewrite(post.slug(), note.title(), body);
 		Post saved = repository.save(post);
 		return new Imported(saved.id(), existing.isEmpty(), saved.isDraft());
+	}
+
+	/** The address made from the title, with a number added if another post has it. */
+	private String freeSlug(String base) {
+		String slug = base;
+		for (int n = 2; repository.existsBySlug(slug); n++) {
+			slug = base + "-" + n;
+		}
+		return slug;
 	}
 
 	/** The chosen file for a picture: by its exact name, or else ignoring capitals. */

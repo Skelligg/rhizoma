@@ -86,7 +86,11 @@ class Subscribers {
 			.update() > 0;
 	}
 
+	/** Deletes the address and every email to it, sent or waiting. */
 	boolean unsubscribe(String token) {
+		jdbc.sql("delete from outbox where recipient = (select email from subscriber where token = ?)")
+			.param(token)
+			.update();
 		return jdbc.sql("delete from subscriber where token = ?").param(token).update() > 0;
 	}
 

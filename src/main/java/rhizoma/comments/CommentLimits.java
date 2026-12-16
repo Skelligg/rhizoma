@@ -30,22 +30,34 @@ class CommentLimits {
 		this.clock = clock;
 	}
 
-	/** Records a comment from the address, or returns false if it has sent too many. */
-	boolean tryRecord(String address) {
+	/** Whether the address may send another comment now. Counts nothing. */
+	boolean allows(String address) {
+		Deque<Instant> times = sent.get(address);
+		if (times == null) {
+			return true;
+		}
+		synchronized (times) {
+			dropOld(times);
+			return times.size() < properties.perAddress();
+		}
+	}
+
+	/** Counts a comment that was saved. Refused comments are not counted. */
+	void record(String address) {
 		if (calls.incrementAndGet() % 200 == 0) {
 			tidy();
 		}
 		Deque<Instant> times = sent.computeIfAbsent(address, a -> new ArrayDeque<>());
 		synchronized (times) {
-			Instant cutoff = clock.instant().minus(properties.window());
-			while (!times.isEmpty() && times.peekFirst().isBefore(cutoff)) {
-				times.removeFirst();
-			}
-			if (times.size() >= properties.perAddress()) {
-				return false;
-			}
+			dropOld(times);
 			times.addLast(clock.instant());
-			return true;
+		}
+	}
+
+	private void dropOld(Deque<Instant> times) {
+		Instant cutoff = clock.instant().minus(properties.window());
+		while (!times.isEmpty() && times.peekFirst().isBefore(cutoff)) {
+			times.removeFirst();
 		}
 	}
 
