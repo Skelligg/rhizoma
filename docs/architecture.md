@@ -38,6 +38,7 @@ rhizoma
 ├── images         uploading images, resizing them and removing their metadata, serving them
 ├── subscribers    email for new posts: sign-up, confirmation, stopping, the outbox of emails
 ├── owner          signing in with the one account, the owner's desk, who may do what
+├── pages          fixed pages about the site, such as the privacy page
 └── ...            one package per feature, added as the build order reaches it
 ```
 

@@ -35,6 +35,7 @@
 	<details class="leave-comment">
 		<summary>Leave a comment</summary>
 		<div th:replace="~{comments/fragments :: commentForm(${post}, '', ${commentStarted}, ${commenterName})}"></div>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
 	</details>
 </section>
 

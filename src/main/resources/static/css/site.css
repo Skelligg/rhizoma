@@ -277,3 +277,13 @@ button {
 	text-decoration: underline;
 	cursor: pointer;
 }
+
+/* The small link to the privacy page, inside the opened comment form. */
+.privacy-link {
+	font-size: 0.75em;
+	margin: 1.5em 0 0;
+}
+
+.privacy-link a {
+	color: var(--quiet);
+}
