@@ -344,6 +344,15 @@ button {
 	box-sizing: border-box;
 }
 
+/* The answer subscribe.js puts in the box after the form is sent. */
+.email-box .signup-answer p {
+	margin: 0 0 0.75em;
+}
+
+.email-box .signup-answer:focus {
+	outline: none;
+}
+
 .email-box .privacy-link {
 	margin-top: 0.5em;
 }

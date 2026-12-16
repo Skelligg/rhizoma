@@ -133,6 +133,55 @@ class SubscriberTests {
 			.header("Origin", "https://evil.example").with(from("1.1.1.1"))).hasStatus(403);
 	}
 
+	// Signing up inside the box, without leaving the page
+
+	@Test
+	void signingUpFromTheBoxAnswersWithOnlyTheMessage() {
+		assertThat(subscribeInBox("1.1.1.1", "reader@example.org")).hasStatusOk()
+			.bodyText()
+			.contains("Check your inbox")
+			.doesNotContain("<html", "<h1", "All posts");
+		assertThat(subscribers()).isOne();
+	}
+
+	@Test
+	void refusedAddressFromTheBoxAnswersWithTheMessageAndTheFormAgain() {
+		assertThat(subscribeInBox("1.1.1.1", "not an address")).hasStatusOk()
+			.bodyText()
+			.contains("does not look like", "name=\"email\"", "value=\"not an address\"")
+			.doesNotContain("<html", "<h1");
+		assertThat(subscribers()).isZero();
+	}
+
+	@Test
+	void tooManySignUpsFromTheBoxAnswerWithOnlyTheMessage() {
+		for (int i = 0; i < 3; i++) {
+			subscribe("3.3.3.3", "reader" + i + "@example.org");
+		}
+
+		assertThat(subscribeInBox("3.3.3.3", "more@example.org")).hasStatusOk()
+			.bodyText()
+			.contains("Please try again later")
+			.doesNotContain("<html");
+	}
+
+	@Test
+	void signUpFromTheBoxSentFromAnotherSiteIsRefused() {
+		assertThat(mvc.post().uri("/subscribe").param("email", "reader@example.org").param("website", "")
+			.header(IN_BOX, "fetch").header("Origin", "https://evil.example").with(from("1.1.1.1"))).hasStatus(403);
+	}
+
+	@Test
+	void readerPagesLoadTheScriptThatKeepsSignUpInTheBox() {
+		assertThat(mvc.get().uri("/")).hasStatusOk().bodyText().contains("/js/subscribe.js");
+		assertThat(mvc.get().uri("/privacy")).hasStatusOk().bodyText().contains("/js/subscribe.js");
+	}
+
+	@Test
+	void theScriptIsServedFromThisSite() {
+		assertThat(mvc.get().uri("/js/subscribe.js")).hasStatusOk().bodyText().contains("fetch(");
+	}
+
 	// Confirming
 
 	@Test
@@ -268,6 +317,14 @@ class SubscriberTests {
 
 	private MvcTestResult subscribe(String address, String email) {
 		return mvc.post().uri("/subscribe").param("email", email).param("website", "").with(from(address)).exchange();
+	}
+
+	/** The header subscribe.js sends, asking for only the message instead of a whole page. */
+	private static final String IN_BOX = "X-Requested-With";
+
+	private MvcTestResult subscribeInBox(String address, String email) {
+		return mvc.post().uri("/subscribe").param("email", email).param("website", "").header(IN_BOX, "fetch")
+			.with(from(address)).exchange();
 	}
 
 	private MvcTestResult confirm() {
