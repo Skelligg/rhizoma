@@ -37,6 +37,7 @@ The decisions in this file describe the destination. The site is built in waves,
 - **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
 - **Journal** (decided 2026-12-16). An edited section beside the forum, for long-form pieces that deserve to last. It starts with the owner's stage 0 posts, which become its first pieces. The owner can also publish members' pieces and, from stage 2, interviews with designers, chosen by the work as editorial choice, as with designer pages. A journal piece ranks the work, not the person, so it does not break "no visible hierarchy". The forum is the conversation around the journal, including discussion of its pieces. How the journal and the forum share the front page is for the stage 1 design round.
 - **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. In the forum, the owner's posts and members' posts look the same.
+- **Search** (moved into stage 1 on 2026-12-16). Members and readers can search posts, threads and the journal, with PostgreSQL's built-in text search (see "Technical").
 - **Email digest** (decided 2026-12-16). The email for new posts becomes a digest, replacing one email per post.
 - **Topic spaces** (moved into stage 1 on 2026-12-16; see "Forum shape"). Stage 1 is where the blog becomes a forum: posts and threads sit in a few broad spaces that readers can explore, such as designers.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
@@ -50,7 +51,7 @@ The decisions in this file describe the destination. The site is built in waves,
 - The owner contacts designers: to invite them onto the site, or at least to interview them for the blog. Interviews give the site credibility, give members something to discuss, and let members meet designers.
 - An Instagram account that promotes the writing may start in stage 1 or 2. It carries excerpts and points back to the site; the writing itself lives only on rhizoma, and nothing from Instagram is embedded on the site.
 
-**Later waves**, in the order the need appears: tags, the public moderation log and remaining moderation tools, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
+**Later waves**, in the order the need appears: tags, the public moderation log and remaining moderation tools, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
 
 Before the forum wave, recruit five to ten people who commit to posting.
 
@@ -267,6 +268,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - Donations are accepted. Donors get nothing visible. Thanks can appear on the finances page with the donor's consent.
 - A public page shows costs and donations received.
 - Order of use for donations: running costs, then a reserve of several months' costs, then compensation for the maintainer.
+- **What the compensation pays for** (decided 2026-12-16). rhizoma is both the forum and the journal, and the owner's work on it is running and maintaining the site, editing and writing the journal, and making the videos. Compensation pays for that work. The aim is a modest living, enough to do this as work and to grow it steadily and slowly, not a profit.
 - Maintainer compensation is its own line on the public finances page. It has a stated ceiling tied to the work done, not to the volume of donations. Surplus above the ceiling stays with the project. Changing the ceiling goes through public meta discussion. The donation page says plainly that part may pay the maintainer once costs are covered.
 - There is no marketplace, so no marketplace income.
 
@@ -334,7 +336,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 ## Parked
 
-- Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
+- Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country. It becomes pressing as soon as donations pay the owner (2026-12-16): income from the site has tax and registration consequences in Belgium, and the privacy page will then need to name who runs the site.
 - Whether profiles allow custom CSS (a security question).
 - Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join. The owner leans (2026-12-16) towards members choosing their own names.
 
