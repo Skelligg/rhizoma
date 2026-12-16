@@ -1,0 +1,30 @@
+package rhizoma.posts;
+
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/**
+ * A post as readers see it.
+ *
+ * @param bodyHtml the body, already turned into safe HTML
+ */
+public record PublishedPost(String slug, String title, String bodyHtml, Instant publishedAt) {
+
+	private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
+		.withZone(ZoneOffset.UTC);
+
+	private static final DateTimeFormatter ISO_DATE = DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC);
+
+	/** The publish date as readers see it, for example "5 March 2026". */
+	public String displayDate() {
+		return DISPLAY_DATE.format(publishedAt);
+	}
+
+	/** The publish date for the {@code datetime} attribute, for example "2026-03-05". */
+	public String isoDate() {
+		return ISO_DATE.format(publishedAt);
+	}
+
+}

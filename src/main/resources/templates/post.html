@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|${post.title()} · rhizoma|">Title · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<header>
+		<p><a th:href="@{/}">rhizoma</a></p>
+	</header>
+	<main>
+		<article>
+			<h1 th:text="${post.title()}">Title</h1>
+			<p><time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
+			<!--/* bodyHtml is produced by Markdown.toHtml, which escapes any HTML the author wrote. */-->
+			<div class="post-body" th:utext="${post.bodyHtml()}">Body</div>
+		</article>
+	</main>
+</body>
+</html>
