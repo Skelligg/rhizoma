@@ -89,3 +89,28 @@ footer a {
 	justify-content: space-between;
 	gap: 1em;
 }
+
+/* Forms: the owner's pages and the comment form. */
+.form {
+	max-width: 36em;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="datetime-local"],
+textarea {
+	font: inherit;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.3em;
+}
+
+button {
+	font: inherit;
+}
+
+.notice {
+	border: 1px solid var(--rule);
+	padding: 0.4em 0.6em;
+}
