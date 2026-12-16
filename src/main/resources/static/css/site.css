@@ -60,10 +60,13 @@ footer a {
 	margin: 0 0 0.45em;
 }
 
-/* A post: left-aligned, with a line length that is comfortable to read. */
+/*
+ * A post: left-aligned. The text reaches at least the middle of the screen, and never gets
+ * narrower than a comfortable 36em on smaller screens.
+ */
 .post,
 .comments {
-	max-width: 36em;
+	max-width: max(36em, calc(50vw - 1.25em));
 }
 
 .post h1 {
