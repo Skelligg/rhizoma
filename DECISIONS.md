@@ -12,24 +12,36 @@ The decisions in this file describe the destination. The site is built in waves,
 
 - The owner is the only poster and holds the only login. Research notes go here; YouTube videos drive traffic to the site and can be shared on it.
 - Posts in Markdown with images and click-to-load video.
-- No comments, no accounts, no invite links. (Comments without accounts would mean fighting spam, which is more work than accounts.)
-- Opt-in email for new posts, and an RSS feed. The email list gathered here becomes the first group to be invited.
-- Charter and privacy page.
-- Public, cached, with a plain typographic look that reads well on a phone.
+- No accounts and no invite links.
+- **Anonymous comments** (decided on 2026-12-10, replacing "no comments"), so posts do not go out into a void while accounts are built:
+  - Anyone can comment. Commenters do not type a name: the site gives them one.
+  - A comment appears straight away. A comment that contains a link is held until the owner approves it.
+  - A comment needs at least three words and at most 5,000 characters (decided 2026-12-15).
+  - Bots are turned away by checks in the application itself: a hidden field that people never fill in, a minimum time between loading the page and sending the form, and a limit of a few comments per hour from one address. The address is held in memory for that limit and is not stored. No captcha service and nothing from a third party.
+  - The first comment from a browser stores a random number in a cookie, and the site grows from that number a name of two made-up words and a digit, and a colour for it (for example "zvarok pselyx 7" in teal). The words follow one sound: each opens on a hiss or a click (s, z, x, k, q, p, or a dense cluster like dn, ps, skr), moves through a resonant middle, and snaps shut on a hard ending. The colour is any hue, darkened until it reads clearly on white. Every later comment from that browser gets the same name and colour. A new device or cleared cookies gives a new name. The cookie is set only when someone sends a comment, never for reading, and is used for nothing else. The privacy page says so, and says that deleting the site's cookies gives a new name; there is no line beside the comment button and no "Forget me" button (decided 2026-12-16). Nothing about the IP address goes into the name.
+  - The owner can delete any comment and sees a list of held comments to approve or delete.
+  - The owner checks comments by hand, about once a day, with Claude Code's help when wanted. No spam classifier runs in the application.
+  - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over. Members choose the colour of their handle (decided 2026-12-11), from colours that read clearly on white.
+- **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
+- Opt-in email for new posts, and an RSS feed.
+- **Older pieces** (decided 2026-12-15, changed 2026-12-16). The owner reworks older notes into posts, as filler for readers who look back and so the site shows content from the first visit. They are posted one by one like any other post and carry the day they go up. Each ends with an author's note that says when the piece was first written and adds the owner's current thoughts. The email list gathered here becomes the first group to be invited.
+- **Importing from Obsidian** (decided 2026-12-16). The owner writes in Obsidian. The desk has one form that takes a note's file and its pictures and makes a draft post from them: the title is the note's name or its `title` property, pictures are uploaded, links to notes that are published posts become links and other links plain text, and Obsidian comments are left out. Importing the same note again updates the post. The editor stays for small fixes.
+- Privacy page. The charter stays in this file, not on the site, until the move to a forum (decided 2026-12-15).
+- Public, cached, with a plain typographic look that reads well on a phone. A small "Home" link sits at the top left, above the writing, on post pages and the privacy page (decided 2026-12-16), so a reader who arrives on a post can find the others.
 
 **Stage 1: members.** Built while stage 0 runs, and launched when it is ready. Extra features that happen to be finished can ship with it, but stage 1 does not wait for them.
 
 - **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with an avatar and short text.
 - **Invite links.** One per video, each with an expiry or a use limit, placed in video descriptions and sent to the email list. A screen for the owner to create them and see how many joined through each. Members who join this way are the founding cohort, sponsored by the owner.
 - **Posts by members**, from the first day, with the same editor. Edit and delete own post.
-- **Comments.** Nested replies. Edit and delete own comment.
-- **Front page.** One stream ordered by recent activity. The owner's posts and members' posts look the same.
+- **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
+- **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. The owner's posts and members' posts look the same.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
 - **Fixed pages.** Rules, and a contact address for complaints and security reports.
 - **Member rights.** Account deletion works from the first day. Data export is done by hand on request until it is automated.
 - **Backups** must be running before accounts open.
 
-**Later waves**, in the order the need appears: topic spaces and tags, likes and the "most valued" archive, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
+**Later waves**, in the order the need appears: topic spaces and tags, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
 
 Before the forum wave, recruit five to ten people who commit to posting.
 
@@ -57,7 +69,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 **Domain: `rhizoma.eu`.** Chosen on 2026-11-11. The ending is not a statement about the European Union and the site is not meant for Europe only: "Eu" is the nickname of the owner's wife, and the domain is named after her. The site says so on a public page (later in the wiki).
 
-- On the day it was chosen, the registry's DNS had no entry for `rhizoma.eu`, which means it is probably unregistered. The registrar confirms at purchase.
+- The owner has bought it.
 - `.eu` can be registered by residents of the EU or EEA and by EU citizens living anywhere.
 - All site email is sent from this domain.
 
@@ -107,9 +119,10 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 ## Forum shape
 
-- Topic-divided spaces and nested comment threads.
-- Default order is by recent activity. There is no vote-ranked feed.
-- A separate "most valued" archive view (per month, all time) helps outsiders and newcomers find the best writing.
+- Chronological order: newest post first (decided 2026-12-15, replacing order by recent activity). A new comment does not move a post up. There is no vote-ranked feed.
+- Discovery happens through links. Writers link their posts to other posts, and a reader moves on from one post to the next by following them, as in the diary reading idea. Most readers will not follow every link, and that is fine.
+- Topic-divided spaces, once there are enough posts to need them.
+- Nested comment replies (stage 1). Reddit's nested comments are the model the owner likes. Reddit is not a model for anything else: the layout has moved away from it.
 
 **Topic spaces.**
 
@@ -127,14 +140,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - Members are encouraged to credit designer, photographer and season.
 - Copyright: a stated contact address for complaints, and removal on a valid request (a purge, logged).
 
-**Likes.**
-
-- Each member gets a small fixed number of likes per day. Unused likes expire. The number is public; its value is tuned later.
-- The like count on a post is visible to everyone. Who liked it is visible to nobody, the author included.
-- There is no downvote. Bad posts are reported to moderators.
-- There are no totals per member anywhere: no karma, no "most liked member".
-- Likes feed the hidden reputation, with a discount for repeated likes between the same two members.
-- Receiving a like sends no notification.
+**Likes.** Out for now (decided 2026-12-15): a blog does not need them. Whether the forum has likes, and in what form, is discussed with members when the forum opens. Until then, no like counts appear anywhere, and nothing in the build prepares for them. The earlier plan (a few likes a day per member, public counts, likes feeding reputation and a "most valued" archive) is set aside, not decided.
 
 ## Joining
 
@@ -148,7 +154,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 **Invite mechanics.**
 
 - Slow refill: once a member passes the trust threshold, they receive one invite per period, up to a small cap held at once. The period and the cap are private configuration values and act as the growth dial.
-- Earning invites is driven by contribution. Posts and the engagement they receive count most. Comments on others' posts and wiki contributions also count, to varying degrees. The exact weights are worked out later.
+- Earning invites is driven by contribution. Posts and the engagement they receive count most (what counts as engagement is open while likes are out). Comments on others' posts and wiki contributions also count, to varying degrees. The exact weights are worked out later.
 - If an invitee is suspended or banned within their first months, the sponsor's hidden reputation drops and their refill pauses. After that window the invitee's conduct is their own. Repeated bad invites stop the refill until a moderator reviews.
 - A sponsor is never suspended for an invitee's conduct.
 - The owner can invite without limit. Those invites are logged like any other.
@@ -157,7 +163,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 - Contribution drives it. A short minimum membership period acts as a floor before invites can be earned, so that a group cannot rush the invite supply. The floor is a private configuration value.
 - Reputation drops for: own post hidden (small), own post purged or a suspension (large), an invitee suspended or banned in their first months, a wiki edit reverted as vandalism, and reports that moderators judge to be in bad faith.
-- Reputation never drops for disagreement, unpopular views, posts with no likes, ordinary wiki corrections, silence or inactivity.
+- Reputation never drops for disagreement, unpopular views, posts with little response, ordinary wiki corrections, silence or inactivity.
 - No decay. Old contribution keeps its value.
 
 ## Wiki
@@ -167,6 +173,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - The wiki is factual and attributes views to their sources. Argument belongs in a forum thread linked to the page.
 - Wiki edits feed the hidden reputation.
 - The wiki is also what newcomers learn from before they apply.
+- **Designer pages** (decided 2026-12-16). The wiki opens on one plain list of designer names, each with the number of posts about them beside it, after the designers list of archivings.net. A designer's page is mainly the list of posts and threads about that designer. Each designer has one page; other spellings of the name lead to it, so the list does not split as tags do. When a designer is also a member of the site, they may get a second section, their own designer page, beside the posts about them; how the two fit together is for a later design round.
 
 ## Accounts and identity
 
@@ -174,11 +181,11 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - Pseudonyms. A member can give their real name and other details on their profile if they want to; none of it is required.
 - The only required personal data is an email address.
 - The invite chain (who invited whom) is visible to members only, hidden from outsiders and search engines.
-- Marketplace seller accounts are a separate kind of account, built later with the marketplace and filled through outreach. The account model must leave room for that.
+- No marketplace and no seller accounts (decided 2026-12-15). Designers sell through their own channels. See "Designers".
 
 ## What is public
 
-- **Public and indexed by search engines:** all topic spaces (threads and comments), the wiki with its page history, the charter, the rules, the finances page, the "most valued" archive.
+- **Public and indexed by search engines:** all topic spaces (threads and comments), the wiki with its page history, the charter, the rules, the finances page, the designer pages.
 - **Public, not indexed:** the moderation log without affected members' names, and the meta space.
 - **Members only:** applications, the moderation log with names, hidden posts (behind a click), the invite chain.
 - **Moderators only:** the queue, reports, appeals, who reported what.
@@ -209,6 +216,19 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - No affiliate links, no sponsored posts, no paid placement, for anyone including the owner.
 - Members disclose commercial ties when they are relevant to what they post.
 
+## Designers
+
+Decided 2026-12-15, replacing the planned marketplace.
+
+- rhizoma has an open space for designers, especially new and small ones who today show their work only on Instagram. It is a showcase, not a shop: designers handle selling themselves.
+- Each designer can have a page of their own, styled to their brand. The designer needs no account and no technical skill.
+- Pages start from one or a few default templates that can be adjusted a little: colours, fonts, the order of sections, images. The owner shows a designer the options as screenshots by email and adjusts the page with them until it fits. No page is built from scratch.
+- The owner is open about the site being programmed with AI help, in general and on a public page, rather than presenting each designer page as an AI build.
+- A page shows the designer's work, the designer's own words about it and where to find them. The "where to find" link is a plain link to their own site or shop. No embedded Instagram, no prices, no drops, no discount codes.
+- Pages are free and are never paid for. The owner chooses whom to feature by the work, as editorial choice.
+- Designers supply their own images with permission, which avoids the copyright problem of runway and editorial photos.
+- When it is built is open.
+
 ## Expression, not status
 
 - Every member gets the same full toolkit from the first day: avatar, name colour and style, and a profile page they design.
@@ -238,7 +258,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - A public page shows costs and donations received.
 - Order of use for donations: running costs, then a reserve of several months' costs, then compensation for the maintainer.
 - Maintainer compensation is its own line on the public finances page. It has a stated ceiling tied to the work done, not to the volume of donations. Surplus above the ceiling stays with the project. Changing the ceiling goes through public meta discussion. The donation page says plainly that part may pay the maintainer once costs are covered.
-- Income from a later marketplace is undecided, and bound by the same public accounting.
+- There is no marketplace, so no marketplace income.
 
 ## Scale and growth
 
@@ -292,7 +312,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 **First steps, in order:**
 
-1. Buy `rhizoma.eu`, early, so its email reputation can build.
+1. Buy `rhizoma.eu`, early, so its email reputation can build. Done.
 2. Create the public repository with the licence, `CLAUDE.md` and the architecture record.
 3. Project skeleton: Spring Boot, PostgreSQL, containers, and a test pipeline with a first passing test.
 4. Stage 0 features, as small pull requests.
@@ -305,11 +325,14 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 - Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
 - Whether profiles allow custom CSS (a security question).
+- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join.
 
 ## Still open
 
 Product rules: none open. Assumed and not yet confirmed: the site is in English only.
 
-Technical, to be decided when their wave comes: wiki internals, and how likes, reputation and invites are stored and computed.
+Technical, to be decided when their wave comes: wiki internals, and how reputation and invites are stored and computed.
 
-Other open points: the visual design (a separate conversation), the number of likes per day, the weights and thresholds of reputation, and the wording of the rules, the charter page and the application prompt.
+**What the site counts about readers** (raised 2026-12-15, to be discussed). The owner wants to learn from some data, such as views per post and comments per week, while keeping privacy and transparency first. Not all data is bad data. Still to settle: exactly what is counted, whether anything can recognise a returning visitor (which needs care under EU law, while plain anonymous counts need no consent and no banner), where the numbers are shown and to whom, and what the privacy page says about it. Nothing is counted until this is decided.
+
+Other open points: the visual design (a separate conversation), likes (to be discussed with members when the forum opens), the weights and thresholds of reputation, and the wording of the rules, the charter page and the application prompt.

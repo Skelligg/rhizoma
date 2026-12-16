@@ -1,0 +1,24 @@
+# Copy this file to application-private.properties (never committed) to run the site on
+# your own machine with ./gradlew bootRun. On the server the same settings come from
+# deploy/.env instead.
+
+# The owner's account. The password must be at least 12 characters.
+rhizoma.owner.username=
+rhizoma.owner.password=
+
+# How many wrong passwords one address may send within the window (for example 15m).
+rhizoma.owner.login-attempts=
+rhizoma.owner.login-window=
+
+# Comments: how many one address may send within the window, and how many seconds a
+# comment form must have been open before it is sent.
+rhizoma.comments.per-address=
+rhizoma.comments.window=
+rhizoma.comments.min-seconds=
+
+# Email sign-up: how many sign-ups one address may send within the window.
+rhizoma.subscribers.per-address=
+rhizoma.subscribers.window=
+
+# The privacy page: where readers write about their data.
+rhizoma.privacy.email=

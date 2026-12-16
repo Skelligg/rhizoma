@@ -1,16 +1,391 @@
+/* Light, plain and left-aligned. Only system fonts, so nothing loads from outside. */
+
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
+	--text: #111;
+	--quiet: #555;
+	--rule: #ccc;
 }
 
+html {
+	background: #fff;
+	color: var(--text);
+}
+
+/*
+ * Sizes grow and shrink with the screen: clamp(smallest, preferred, largest). Text is 16px on a
+ * small phone and reaches 18px on a wide screen.
+ */
 body {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: 1.125rem;
-	line-height: 1.6;
+	padding: 1.5em clamp(0.9em, 4vw, 1.25em) 3em;
+	font: clamp(16px, 15px + 0.35vw, 18px)/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-main {
-	max-width: 40rem;
-	margin: 0 auto;
-	padding: 2rem 1rem;
+/* A long title or word wraps inside the screen instead of running off its edge. */
+h1,
+h2,
+.index a {
+	overflow-wrap: break-word;
+	hyphens: auto;
+}
+
+a {
+	color: #0000ee;
+}
+
+a:visited {
+	color: #551a8b;
+}
+
+footer {
+	margin-top: 3em;
+	font-size: 0.85em;
+}
+
+footer a {
+	margin-right: 1em;
+}
+
+/* The front page: one link per line, newest at the top. */
+.index {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	font-size: clamp(21px, 16px + 2.5vw, 30px);
+	line-height: 1.2;
+}
+
+.index li {
+	margin: 0 0 0.45em;
+}
+
+/* A post: left-aligned, with a line length that is comfortable to read. */
+.post,
+.comments {
+	max-width: 36em;
+}
+
+.post h1 {
+	font-size: clamp(1.35em, 1.1em + 1vw, 1.6em);
+	line-height: 1.25;
+	margin: 0 0 0.3em;
+}
+
+.meta {
+	color: var(--quiet);
+	font-size: 0.9em;
+	margin-top: 0;
+}
+
+.post-body img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Where a link to another site leads, in brackets after it. */
+.domain {
+	color: var(--quiet);
+	font-size: 0.85em;
+}
+
+/* Forms: the owner's pages and the comment form. */
+.form {
+	max-width: 36em;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="datetime-local"],
+textarea {
+	font: inherit;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.3em;
+}
+
+button {
+	font: inherit;
+}
+
+.notice {
+	border: 1px solid var(--rule);
+	padding: 0.4em 0.6em;
+}
+
+.owner-list {
+	padding-left: 1.2em;
+}
+
+.owner-list li {
+	margin-bottom: 0.4em;
+}
+
+.preview {
+	border: 1px dashed var(--rule);
+	padding: 0 1em;
+	margin-bottom: 1.5em;
+}
+
+.buttons button {
+	margin-right: 0.5em;
+}
+
+.images {
+	list-style: none;
+	padding: 0;
+}
+
+.images li {
+	display: flex;
+	gap: 1em;
+	margin-bottom: 1.5em;
+	align-items: flex-start;
+}
+
+.images img {
+	width: 8em;
+	height: auto;
+}
+
+.images code {
+	word-break: break-all;
+}
+
+/* A video waits as a link until it is clicked, then becomes the player. */
+.video {
+	margin: 1.5em 0;
+	border: 1px solid var(--rule);
+	padding: 1em;
+}
+
+.video.playing {
+	padding: 0;
+	aspect-ratio: 16 / 9;
+}
+
+.video iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	display: block;
+}
+
+/* Comments under a post. */
+.comment-list {
+	list-style: none;
+	padding: 0;
+}
+
+.comment-list li {
+	margin-bottom: 1.5em;
+}
+
+.comment-list .meta {
+	margin-bottom: 0.2em;
+}
+
+.comment-body {
+	margin-top: 0;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.comment-list .held {
+	border-left: 3px solid var(--rule);
+	padding-left: 0.6em;
+}
+
+.by-owner {
+	text-decoration: underline;
+}
+
+.owner-actions form {
+	display: inline;
+}
+
+/* Approve and Delete under a comment: small, so they do not compete with the writing. */
+.owner-actions button {
+	font-size: 0.75em;
+	padding: 0.1em 0.5em;
+}
+
+.comment-form textarea {
+	font: inherit;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.3em;
+}
+
+/* The field only bots fill in: out of sight and out of reach. */
+.hp {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* The email sign-up form at the foot of pages. */
+.signup input[type="email"] {
+	font: inherit;
+	width: 18em;
+	max-width: 100%;
+	padding: 0.2em;
+}
+
+/*
+ * A post page fills at least the screen, and the comments sit at its foot: at the bottom of
+ * the screen when the post is short, and well clear of the text when it is long.
+ * The body's own padding (1.5em above, 3em below) is taken off so a short post does not scroll.
+ */
+.post-page {
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100vh - 4.5em);
+	min-height: calc(100svh - 4.5em);
+}
+
+.post-page .comments {
+	margin-top: auto;
+	padding-top: 6em;
+}
+
+/* "Leave a comment" looks like a button and opens the form below it. */
+
+.leave-comment summary {
+	display: inline-block;
+	cursor: pointer;
+	list-style: none;
+	border: 1px solid var(--text);
+	padding: 0.2em 0.7em;
+}
+
+.leave-comment summary::-webkit-details-marker {
+	display: none;
+}
+
+/* Once pressed, the button goes away and leaves only the form. Reloading the page closes it. */
+.leave-comment[open] summary {
+	display: none;
+}
+
+/* The owner's bar at the top of the site's pages. Readers never get it. */
+.owner-bar {
+	font-size: 0.8em;
+	color: var(--quiet);
+	margin: -0.8em 0 1.5em;
+}
+
+.owner-bar a,
+.owner-bar form {
+	margin-right: 1em;
+}
+
+.owner-bar form {
+	display: inline;
+}
+
+.owner-bar button {
+	font: inherit;
+	color: #0000ee;
+	background: none;
+	border: 0;
+	padding: 0;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* The quiet link back to the front page, on its own line above the post. */
+.home-link {
+	display: inline-block;
+	margin-bottom: 1.25em;
+	font-size: 0.85em;
+}
+
+.home-link,
+.home-link:visited {
+	color: var(--quiet);
+}
+
+/* The small link to the privacy page, inside the opened comment form. */
+.privacy-link {
+	font-size: 0.75em;
+	margin: 1.5em 0 0;
+}
+
+.privacy-link a {
+	color: var(--quiet);
+}
+
+/* The quiet "Email" link in the bottom right corner of the reader's pages. */
+.email summary {
+	position: fixed;
+	right: 1.25em;
+	bottom: 1em;
+	font-size: 0.85em;
+	color: var(--quiet);
+	text-decoration: underline;
+	cursor: pointer;
+	list-style: none;
+}
+
+.email summary::-webkit-details-marker {
+	display: none;
+}
+
+/*
+ * The sign-up box, shown while the details element is open. It sits centred in the right half
+ * of the page. On a narrow screen it sits in the middle.
+ */
+.email-box {
+	position: fixed;
+	top: 50%;
+	left: 75%;
+	transform: translate(-50%, -50%);
+	width: min(20em, 44vw);
+	box-sizing: border-box;
+	padding: 1em 1.25em;
+	background: #fff;
+	border: 1px solid var(--text);
+	text-align: center;
+}
+
+.email-box .signup p {
+	margin: 0 0 0.75em;
+}
+
+.email-box .signup input[type="email"] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* The answer subscribe.js puts in the box after the form is sent. */
+.email-box .signup-answer p {
+	margin: 0 0 0.75em;
+}
+
+.email-box .signup-answer:focus {
+	outline: none;
+}
+
+.email-box .privacy-link {
+	margin-top: 0.5em;
+}
+
+/* On a phone: a smaller link, and a smaller box in the middle of the screen. */
+@media (max-width: 40em) {
+	.email summary {
+		font-size: 0.75em;
+		right: 0.9em;
+		bottom: 0.75em;
+	}
+
+	.email-box {
+		left: 50%;
+		width: min(17em, calc(100vw - 2em));
+		padding: 0.75em 0.9em;
+		font-size: 0.85em;
+	}
 }

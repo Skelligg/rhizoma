@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* A small bar for the owner at the top of the site's pages. Readers never get it.
+       editId is the post being read, or null. */-->
+<nav th:fragment="bar(editId)" th:if="${ownerSignedIn}" class="owner-bar" aria-label="Owner">
+	<th:block th:if="${ownerTools}">
+		<a th:href="@{/write}">Desk</a>
+		<a th:if="${editId != null}" th:href="@{/write/posts/{id}/edit(id=${editId})}">Edit this post</a>
+		<form method="post" th:action="@{/write/view}">
+			<input type="hidden" name="as" value="reader">
+			<input type="hidden" name="back" th:value="${currentPath}">
+			<button type="submit">See as a reader</button>
+		</form>
+	</th:block>
+	<form th:unless="${ownerTools}" method="post" th:action="@{/write/view}">
+		<input type="hidden" name="as" value="owner">
+		<input type="hidden" name="back" th:value="${currentPath}">
+		<button type="submit">Back to owner view</button>
+	</form>
+</nav>
+
+</body>
+</html>

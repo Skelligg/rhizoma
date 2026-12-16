@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Comments · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="comments">
+		<p><a th:href="@{/write}">Desk</a></p>
+		<h1>Comments</h1>
+
+		<h2>Waiting for approval</h2>
+		<p th:if="${held.isEmpty()}">Nothing is waiting.</p>
+		<ol class="comment-list" th:unless="${held.isEmpty()}">
+			<th:block th:each="comment : ${held}"><li th:replace="~{comments/fragments :: row(${comment}, true)}"></li></th:block>
+		</ol>
+
+		<h2>Recent</h2>
+		<p th:if="${recent.isEmpty()}">No comments yet.</p>
+		<ol class="comment-list" th:unless="${recent.isEmpty()}">
+			<th:block th:each="comment : ${recent}"><li th:replace="~{comments/fragments :: row(${comment}, false)}"></li></th:block>
+		</ol>
+	</main>
+
+</body>
+</html>
