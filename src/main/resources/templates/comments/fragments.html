@@ -54,7 +54,7 @@
 		<p><button type="submit">Send</button></p>
 	</form>
 	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}">linen heron</b>.</p>
-	<form th:if="${name != null and name != 'rhizoma'}" method="post" th:attr="action=@{/comments/forget}" class="forget">
+	<form th:if="${name != null and name != ownerHandle}" method="post" th:attr="action=@{/comments/forget}" class="forget">
 		<input type="hidden" name="post" th:value="${post.slug()}">
 		<button type="submit">Forget me</button> <span class="meta">deletes the cookie; your earlier comments stay.</span>
 	</form>

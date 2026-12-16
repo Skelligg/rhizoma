@@ -49,10 +49,8 @@ class PrivacyPageTests {
 	}
 
 	@Test
-	void namesWhoRunsTheSiteAndHowToReachThem() {
-		assertThat(mvc.get().uri("/privacy")).bodyText()
-			.contains("Test Owner")
-			.contains("href=\"mailto:privacy@rhizoma.test\"");
+	void saysHowToReachTheOwner() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("href=\"mailto:privacy@rhizoma.test\"");
 	}
 
 	@Test

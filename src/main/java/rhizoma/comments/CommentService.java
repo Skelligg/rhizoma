@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Saving, showing, approving and deleting comments. */
+import rhizoma.owner.OwnerView;
+
 @Service
 @Transactional
 @EnableConfigurationProperties(CommentProperties.class)
@@ -23,7 +25,7 @@ class CommentService {
 	static final int LONGEST = 5000;
 
 	/** The name the owner's comments appear under. */
-	static final String OWNER_NAME = "rhizoma";
+	static final String OWNER_NAME = OwnerView.HANDLE;
 
 	/** Anything that looks like a web address. Most spam exists to post one. */
 	private static final Pattern LINK = Pattern.compile("(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|store|app|link|click|eu|de|uk)\\b)");

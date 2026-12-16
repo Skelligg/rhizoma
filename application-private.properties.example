@@ -20,6 +20,5 @@ rhizoma.comments.min-seconds=
 rhizoma.subscribers.per-address=
 rhizoma.subscribers.window=
 
-# The privacy page: who runs the site, and where readers write about their data.
-rhizoma.privacy.owner=
+# The privacy page: where readers write about their data.
 rhizoma.privacy.email=

@@ -6,6 +6,7 @@
 	<meta name="robots" content="noindex">
 	<title th:text="${post == null ? 'New post · rhizoma' : 'Editing ' + post.title() + ' · rhizoma'}">New post · rhizoma</title>
 	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<script th:src="@{/js/editor.js}" defer></script>
 </head>
 <body>
 	<main class="form">
@@ -34,6 +35,13 @@
 			<p><label>Address<br><input type="text" name="slug" th:value="${form.slug()}" placeholder="made from the title when left empty"></label>
 				<br><small>The post's address is /posts/ followed by this. Changing it on a published post breaks links to it.</small></p>
 			<p><label>Writing, in Markdown<br><textarea name="body" rows="24" th:text="${form.body()}"></textarea></label></p>
+			<!--/* Shown by editor.js, which uploads the chosen image and puts it where the cursor is.
+			       Without scripts the link to the images page below does the same job. */-->
+			<p class="add-image" hidden th:attr="data-upload=@{/write/images/add}">
+				<button type="button">Add an image</button>
+				<input type="file" accept="image/jpeg,image/png,image/gif" hidden>
+				<span class="meta" role="status"></span>
+			</p>
 			<p class="buttons">
 				<button type="submit" name="action" value="preview">Preview</button>
 				<button th:if="${post == null}" type="submit" name="action" value="draft">Save as draft</button>
@@ -44,7 +52,7 @@
 		</form>
 		<p th:if="${post != null}"><a th:href="@{/write/posts/{id}/delete(id=${post.id()})}">Delete this post</a></p>
 
-		<p><a th:href="@{/write/images}" target="_blank">Upload an image</a> (opens in a new tab, so nothing here is lost)</p>
+		<p class="images-link"><a th:href="@{/write/images}" target="_blank">Upload an image</a> (opens in a new tab, so nothing here is lost)</p>
 
 		<details class="help">
 			<summary>Markdown in short</summary>

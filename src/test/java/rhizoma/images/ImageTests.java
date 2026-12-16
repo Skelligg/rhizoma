@@ -72,6 +72,15 @@ class ImageTests {
 	}
 
 	@Test
+	void outsiderCannotAddAnImageFromTheEditor() {
+		assertThat(mvc.post().uri("/write/images/add").multipart().file(file("a.jpg", TestImages.jpeg(10, 10))).with(csrf()))
+			.hasStatus3xxRedirection()
+			.redirectedUrl()
+			.endsWith("/login");
+		assertThat(count()).isZero();
+	}
+
+	@Test
 	void outsiderCanSeeAnUploadedImage() {
 		String name = uploadAsOwner(TestImages.jpeg(10, 10));
 
@@ -96,6 +105,34 @@ class ImageTests {
 			.bodyText()
 			.contains("![](/images/" + onlyName() + ")")
 			.contains("coat.jpg");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void addingFromTheEditorAnswersWithTheImageAddress() {
+		MvcTestResult result = mvc.post().uri("/write/images/add").multipart()
+			.file(file("coat.jpg", TestImages.jpeg(10, 10))).with(csrf()).exchange();
+
+		assertThat(result).hasStatusOk().hasContentType("text/plain;charset=UTF-8").bodyText()
+			.isEqualTo("/images/" + onlyName());
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void addingSomethingThatIsNotAnImageFromTheEditorSaysWhy() {
+		assertThat(mvc.post().uri("/write/images/add").multipart().file(file("notes.txt", "hello".getBytes())).with(csrf()))
+			.hasStatus(400)
+			.bodyText()
+			.contains("JPEG, PNG or GIF");
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void addingFromTheEditorNeedsTheFormToken() {
+		assertThat(mvc.post().uri("/write/images/add").multipart().file(file("coat.jpg", TestImages.jpeg(10, 10))))
+			.hasStatus(403);
+		assertThat(count()).isZero();
 	}
 
 	@Test
