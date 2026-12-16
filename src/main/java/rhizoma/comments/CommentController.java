@@ -69,7 +69,7 @@ class CommentController {
 				case FINE -> {
 				}
 			}
-			if (!limits.tryRecord(request.getRemoteAddr())) {
+			if (!limits.allows(request.getRemoteAddr())) {
 				return problem(post, body,
 						"This address has sent several comments in a short time. Please try again later.", inPlace,
 						response, model);
@@ -80,6 +80,9 @@ class CommentController {
 		return switch (outcome) {
 			case Outcome.Refused refused -> problem(post, body, refused.message(), inPlace, response, model);
 			case Outcome.Saved saved -> {
+				if (!owner) {
+					limits.record(request.getRemoteAddr());
+				}
 				if (saved.newToken() != null) {
 					CommenterCookie.set(saved.newToken(), request, response);
 				}

@@ -322,6 +322,18 @@ class CommentTests {
 	}
 
 	@Test
+	void refusedCommentsDoNotCountAgainstTheLimit() {
+		comment("4.4.4.4", null, "Too short");
+		comment("4.4.4.4", null, "Too short");
+		comment("4.4.4.4", null, "");
+
+		for (int i = 0; i < 3; i++) {
+			assertThat(comment("4.4.4.4", null, "Comment number " + i + " here.")).hasStatus3xxRedirection();
+		}
+		assertThat(count()).isEqualTo(3);
+	}
+
+	@Test
 	void tooManyCommentsFromOneAddressAreRefused() {
 		for (int i = 0; i < 3; i++) {
 			comment("2.2.2.2", null, "Comment number " + i + " here.");

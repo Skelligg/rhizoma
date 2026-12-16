@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Component;
 class LoginAttempts {
 
 	private final Map<String, Deque<Instant>> failures = new ConcurrentHashMap<>();
+
+	private final AtomicInteger calls = new AtomicInteger();
 
 	private final OwnerProperties properties;
 
@@ -52,6 +55,9 @@ class LoginAttempts {
 		if (address == null) {
 			return;
 		}
+		if (calls.incrementAndGet() % 100 == 0) {
+			tidy();
+		}
 		Deque<Instant> times = failures.computeIfAbsent(address, a -> new ArrayDeque<>());
 		synchronized (times) {
 			dropOld(times);
@@ -65,6 +71,21 @@ class LoginAttempts {
 		if (address != null) {
 			failures.remove(address);
 		}
+	}
+
+	/** Drops addresses whose window has passed. Runs every so often, so the map stays small. */
+	void tidy() {
+		failures.entrySet().removeIf(entry -> {
+			synchronized (entry.getValue()) {
+				dropOld(entry.getValue());
+				return entry.getValue().isEmpty();
+			}
+		});
+	}
+
+	/** How many addresses are being counted. */
+	int tracked() {
+		return failures.size();
 	}
 
 	private void dropOld(Deque<Instant> times) {
