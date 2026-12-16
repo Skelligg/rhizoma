@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
+import rhizoma.owner.OwnerView;
 import rhizoma.posts.PostPageSection;
 import rhizoma.posts.PublishedPost;
 
@@ -23,7 +24,7 @@ class CommentsOnPostPage implements PostPageSection {
 
 	@Override
 	public void addTo(PublishedPost post, Model model, HttpServletRequest request) {
-		boolean owner = Owner.isSignedIn();
+		boolean owner = OwnerView.showsOwnerTools(request);
 		model.addAttribute("comments", comments.forPost(post.id(), owner));
 		model.addAttribute("commentStarted", forms.started());
 		model.addAttribute("commenterName", owner ? CommentService.OWNER_NAME

@@ -8,6 +8,7 @@
 	<script th:src="@{/js/video.js}" defer></script>
 </head>
 <body>
+	<nav th:replace="~{owner/bar :: bar(${post.id()})}"></nav>
 	<main class="post-page">
 		<article class="post">
 			<h1 th:text="${post.title()}">Title</h1>

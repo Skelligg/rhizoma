@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import rhizoma.comments.CommentService.Outcome;
+import rhizoma.owner.OwnerView;
 import rhizoma.posts.Posts;
 import rhizoma.posts.PublishedPost;
 
@@ -50,7 +51,7 @@ class CommentController {
 		if (!fromThisSite(request)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
-		boolean owner = Owner.isSignedIn();
+		boolean owner = OwnerView.isOwner();
 		if (!owner) {
 			if (!website.isEmpty()) {
 				return "redirect:/posts/" + slug;
