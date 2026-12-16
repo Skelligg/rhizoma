@@ -38,6 +38,27 @@ class ObsidianNoteTests {
 	}
 
 	@Test
+	void emptyPropertiesAreLeftOut() {
+		ObsidianNote note = ObsidianNote.read("On seams.md", "---\n---\nText.\n");
+
+		assertThat(note.title()).isEqualTo("On seams");
+		assertThat(markdown(note)).isEqualTo("Text.\n");
+	}
+
+	@Test
+	void propertiesWithoutAnythingAfterThem() {
+		ObsidianNote note = ObsidianNote.read("a.md", "---\ntitle: Only a title\n---");
+
+		assertThat(note.title()).isEqualTo("Only a title");
+		assertThat(markdown(note)).isEmpty();
+	}
+
+	@Test
+	void linesOfDashesInsideTheTextAreNotProperties() {
+		assertThat(markdown(ObsidianNote.read("a.md", "Text.\n\n---\n\nMore.\n"))).isEqualTo("Text.\n\n---\n\nMore.\n");
+	}
+
+	@Test
 	void headingThatRepeatsTheTitleIsLeftOut() {
 		assertThat(markdown(ObsidianNote.read("On seams.md", "# On seams\n\nText.\n"))).isEqualTo("Text.\n");
 	}
@@ -64,6 +85,15 @@ class ObsidianNoteTests {
 
 		assertThat(note.images()).containsExactly("coat.png");
 		assertThat(note.markdown(Map.of("coat.png", "/images/cd.png"), NO_POSTS)).isEqualTo("![](/images/cd.png)\n");
+	}
+
+	@Test
+	void pictureAndLinkInsideATableKeepTheirEscapedBar() {
+		ObsidianNote note = ObsidianNote.read("a.md", "| look | note |\n|---|---|\n| ![[look-01.jpg\\|200]] | [[Diary\\|my diary]] |\n");
+
+		assertThat(note.images()).containsExactly("look-01.jpg");
+		assertThat(note.markdown(Map.of("look-01.jpg", "/images/aa.jpg"), NO_POSTS))
+			.isEqualTo("| look | note |\n|---|---|\n| ![](/images/aa.jpg) | my diary |\n");
 	}
 
 	@Test

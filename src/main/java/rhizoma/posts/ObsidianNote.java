@@ -66,17 +66,23 @@ final class ObsidianNote {
 	static ObsidianNote read(String fileName, String text) {
 		String rest = text.replace("﻿", "").replace("\r\n", "\n").replace('\r', '\n');
 		String title = baseName(fileName).replaceFirst("(?i)\\.md$", "").strip();
+		// Properties sit between a first line of --- and the next line of ---.
 		if (rest.startsWith("---\n")) {
-			int end = rest.indexOf("\n---", 3);
-			if (end >= 0) {
-				for (String line : rest.substring(4, end).split("\n")) {
-					Matcher property = TITLE_PROPERTY.matcher(line);
+			String[] lines = rest.split("\n", -1);
+			int close = -1;
+			for (int i = 1; i < lines.length && close < 0; i++) {
+				if (lines[i].strip().equals("---")) {
+					close = i;
+				}
+			}
+			if (close > 0) {
+				for (int i = 1; i < close; i++) {
+					Matcher property = TITLE_PROPERTY.matcher(lines[i]);
 					if (property.matches() && !unquote(property.group(1)).isEmpty()) {
 						title = unquote(property.group(1));
 					}
 				}
-				int after = rest.indexOf('\n', end + 4);
-				rest = after < 0 ? "" : rest.substring(after + 1);
+				rest = String.join("\n", java.util.Arrays.copyOfRange(lines, close + 1, lines.length));
 			}
 		}
 		return new ObsidianNote(title, withoutTitleHeading(rest, title));
@@ -93,7 +99,7 @@ final class ObsidianNote {
 			String visible = COMMENT.matcher(prose).replaceAll("");
 			Matcher embed = EMBED.matcher(visible);
 			while (embed.find()) {
-				String name = baseName(embed.group(1).strip());
+				String name = target(embed.group(1));
 				if (IMAGE_FILE.matcher(name).matches()) {
 					names.add(name);
 				}
@@ -126,7 +132,7 @@ final class ObsidianNote {
 	private static String convert(String text, Map<String, String> images, Function<String, Optional<String>> posts) {
 		String result = COMMENT.matcher(text).replaceAll("");
 		result = replace(EMBED, result, embed -> {
-			String name = baseName(embed.group(1).strip());
+			String name = target(embed.group(1));
 			if (IMAGE_FILE.matcher(name).matches()) {
 				return "![](" + images.getOrDefault(name, name) + ")";
 			}
@@ -140,7 +146,7 @@ final class ObsidianNote {
 			return posts.apply(name).map(address -> "[" + link.group(1) + "](" + address + ")").orElse(link.group(1));
 		});
 		result = replace(WIKILINK, result, link -> {
-			String name = baseName(link.group(1).strip()).replaceFirst("(?i)\\.md$", "");
+			String name = target(link.group(1)).replaceFirst("(?i)\\.md$", "");
 			String shown = link.group(2) == null ? name : link.group(2).strip();
 			return posts.apply(name).map(address -> "[" + shown + "](" + address + ")").orElse(shown);
 		});
@@ -175,6 +181,18 @@ final class ObsidianNote {
 		catch (IllegalArgumentException ex) {
 			return Optional.of(baseName(plain));
 		}
+	}
+
+	/**
+	 * The file a link or embed points to, without folders. Inside a table Obsidian escapes the bar
+	 * before a size or shown text, as in {@code ![[look.jpg\\|200]]}, which leaves a backslash.
+	 */
+	private static String target(String raw) {
+		String name = raw.strip();
+		if (name.endsWith("\\")) {
+			name = name.substring(0, name.length() - 1).strip();
+		}
+		return baseName(name);
 	}
 
 	private static String baseName(String path) {

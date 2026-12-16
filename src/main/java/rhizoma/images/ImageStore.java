@@ -24,16 +24,32 @@ public class ImageStore {
 	}
 
 	/**
-	 * Resizes the upload, removes its metadata and stores it.
+	 * A stored image.
 	 *
-	 * @return the image's address on this site, such as {@code /images/3f2a9c0b1d4e5f60.jpg}
+	 * @param address its address on this site, such as {@code /images/3f2a9c0b1d4e5f60.jpg}
+	 * @param created whether this call stored it, rather than finding the same file stored before
 	 */
-	public String store(String originalName, byte[] upload) throws NotAnImage {
+	public record Stored(String address, boolean created) {
+	}
+
+	/**
+	 * Resizes the upload, removes its metadata and stores it. The very same file uploaded again
+	 * gives back the image stored the first time.
+	 */
+	public Stored store(String originalName, byte[] upload) throws NotAnImage {
 		try {
-			return "/images/" + images.store(originalName, upload).fileName();
+			Images.Stored stored = images.storeOnce(originalName, upload);
+			return new Stored("/images/" + stored.image().fileName(), stored.created());
 		}
 		catch (Refused refused) {
 			throw new NotAnImage(refused.getMessage());
+		}
+	}
+
+	/** Deletes an image this section stored, by its address. */
+	public void delete(String address) {
+		if (address.startsWith("/images/")) {
+			images.delete(address.substring("/images/".length()));
 		}
 	}
 

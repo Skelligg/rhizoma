@@ -21,7 +21,7 @@ interface PostRepository extends Repository<Post, Long> {
 
 	boolean existsBySlug(String slug);
 
-	Optional<Post> findBySlug(String slug);
+	Optional<Post> findFirstByTitleIgnoreCaseOrderByIdAsc(String title);
 
 	Optional<Post> findFirstByTitleIgnoreCaseAndPublishedAtLessThanEqualOrderByPublishedAtDesc(String title,
 			Instant moment);

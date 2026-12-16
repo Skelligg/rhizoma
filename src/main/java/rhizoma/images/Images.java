@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.HexFormat;
@@ -47,8 +49,29 @@ class Images {
 		this.directory = properties.directory();
 	}
 
+	/** A stored image, and whether this upload stored it or it was there already. */
+	record Stored(StoredImage image, boolean created) {
+	}
+
 	@Transactional
 	StoredImage store(String originalName, byte[] upload) throws Refused {
+		return storeOnce(originalName, upload).image();
+	}
+
+	/** Stores an upload, or gives back the image stored earlier from the very same file. */
+	@Transactional
+	Stored storeOnce(String originalName, byte[] upload) throws Refused {
+		String fingerprint = sha256(upload);
+		Optional<StoredImage> earlier = jdbc
+			.sql("select file_name, original_name, width, height, created_at from image where upload_sha256 = ?")
+			.param(fingerprint)
+			.query((rs, n) -> new StoredImage(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getInt(4),
+					rs.getTimestamp(5).toInstant()))
+			.optional();
+		if (earlier.isPresent() && file(earlier.get().fileName()).isPresent()) {
+			return new Stored(earlier.get(), false);
+		}
+		earlier.ifPresent(gone -> jdbc.sql("delete from image where file_name = ?").param(gone.fileName()).update());
 		Processed image = ImageProcessor.process(upload);
 		byte[] name = new byte[8];
 		random.nextBytes(name);
@@ -61,10 +84,19 @@ class Images {
 			throw new UncheckedIOException("Could not store an image", ex);
 		}
 		String original = originalName == null || originalName.isBlank() ? "image" : originalName;
-		jdbc.sql("insert into image (file_name, original_name, width, height) values (?, ?, ?, ?)")
-			.params(fileName, original, image.width(), image.height())
+		jdbc.sql("insert into image (file_name, original_name, width, height, upload_sha256) values (?, ?, ?, ?, ?)")
+			.params(fileName, original, image.width(), image.height(), fingerprint)
 			.update();
-		return new StoredImage(fileName, original, image.width(), image.height(), Instant.now());
+		return new Stored(new StoredImage(fileName, original, image.width(), image.height(), Instant.now()), true);
+	}
+
+	private static String sha256(byte[] bytes) {
+		try {
+			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+		}
+		catch (NoSuchAlgorithmException ex) {
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	List<StoredImage> all() {
