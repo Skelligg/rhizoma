@@ -35,7 +35,9 @@ The decisions in this file describe the destination. The site is built in waves,
 - **Invite links.** One per video, each with an expiry or a use limit, placed in video descriptions and sent to the email list. A screen for the owner to create them and see how many joined through each. Members who join this way are the founding cohort, sponsored by the owner.
 - **Posts by members**, from the first day, with the same editor. Edit and delete own post.
 - **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
-- **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. The owner's posts and members' posts look the same.
+- **Journal** (decided 2026-12-16). An edited section beside the forum, for long-form pieces that deserve to last. It starts with the owner's stage 0 posts, which become its first pieces. The owner can also publish members' pieces and, from stage 2, interviews with designers, chosen by the work as editorial choice, as with designer pages. A journal piece ranks the work, not the person, so it does not break "no visible hierarchy". The forum is the conversation around the journal, including discussion of its pieces. How the journal and the forum share the front page is for the stage 1 design round.
+- **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. In the forum, the owner's posts and members' posts look the same.
+- **Email digest** (decided 2026-12-16). The email for new posts becomes a digest, replacing one email per post.
 - **Topic spaces** (moved into stage 1 on 2026-12-16; see "Forum shape"). Stage 1 is where the blog becomes a forum: posts and threads sit in a few broad spaces that readers can explore, such as designers.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
 - **Fixed pages.** Rules, and a contact address for complaints and security reports.
