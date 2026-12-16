@@ -31,7 +31,8 @@
 	</main>
 
 	<footer>
-		<a th:href="@{/}">All posts</a>
+		<p><a th:href="@{/}">All posts</a></p>
+		<form th:replace="~{subscribers/fragments :: signup}"></form>
 	</footer>
 </body>
 </html>

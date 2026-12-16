@@ -36,6 +36,7 @@ rhizoma
 ├── posts          storing posts, turning Markdown into safe HTML, the page of one post
 ├── comments       anonymous comments, the names commenters are given, bot checks, approval
 ├── images         uploading images, resizing them and removing their metadata, serving them
+├── subscribers    email for new posts: sign-up, confirmation, stopping, the outbox of emails
 ├── owner          signing in with the one account, the owner's desk, who may do what
 └── ...            one package per feature, added as the build order reaches it
 ```

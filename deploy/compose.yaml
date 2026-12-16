@@ -33,6 +33,17 @@ services:
       RHIZOMA_COMMENTS_PERADDRESS: ${COMMENTS_PER_ADDRESS:?set COMMENTS_PER_ADDRESS in deploy/.env}
       RHIZOMA_COMMENTS_WINDOW: ${COMMENTS_WINDOW:?set COMMENTS_WINDOW in deploy/.env}
       RHIZOMA_COMMENTS_MINSECONDS: ${COMMENTS_MIN_SECONDS:?set COMMENTS_MIN_SECONDS in deploy/.env}
+      RHIZOMA_SUBSCRIBERS_PERADDRESS: ${SUBSCRIBERS_PER_ADDRESS:?set SUBSCRIBERS_PER_ADDRESS in deploy/.env}
+      RHIZOMA_SUBSCRIBERS_WINDOW: ${SUBSCRIBERS_WINDOW:?set SUBSCRIBERS_WINDOW in deploy/.env}
+      RHIZOMA_SITEURL: https://${SITE_ADDRESS}
+      RHIZOMA_MAIL_FROM: ${MAIL_FROM:-rhizoma <hello@rhizoma.eu>}
+      # Until these are set, emails wait in the outbox table and nothing is sent.
+      SPRING_MAIL_HOST: ${MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: 'true'
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: 'true'
       RHIZOMA_IMAGES_DIRECTORY: /data/images
       # The application sits behind Caddy and trusts the address and scheme Caddy passes on.
       SERVER_FORWARD_HEADERS_STRATEGY: native

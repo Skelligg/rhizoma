@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,9 +34,12 @@ class PostEditor {
 
 	private final Clock clock;
 
-	PostEditor(PostRepository repository, Clock clock) {
+	private final ApplicationEventPublisher events;
+
+	PostEditor(PostRepository repository, Clock clock, ApplicationEventPublisher events) {
 		this.repository = repository;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	@Transactional(readOnly = true)
@@ -76,13 +80,18 @@ class PostEditor {
 		}
 		Post post = existing == null ? new Post(slug, form.title(), form.body()) : existing;
 		post.rewrite(slug, form.title(), form.body());
+		boolean newlyPublished = false;
 		switch (publishing) {
-			case PUBLISH -> post.publish(clock.instant());
+			case PUBLISH -> newlyPublished = post.publish(clock.instant());
 			case UNPUBLISH -> post.unpublish();
 			case KEEP -> {
 			}
 		}
-		return new Result(repository.save(post), List.of());
+		Post saved = repository.save(post);
+		if (newlyPublished) {
+			events.publishEvent(new PostPublished(saved.id(), saved.slug(), saved.title()));
+		}
+		return new Result(saved, List.of());
 	}
 
 	private String freeSlug(String base, Post existing) {

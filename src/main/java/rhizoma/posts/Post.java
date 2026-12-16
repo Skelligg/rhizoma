@@ -44,11 +44,17 @@ class Post {
 		this.bodyMarkdown = bodyMarkdown;
 	}
 
-	/** Makes the post public from this moment, unless it already has a publish time. */
-	void publish(Instant now) {
-		if (publishedAt == null) {
-			publishedAt = now;
+	/**
+	 * Makes the post public from this moment, unless it already has a publish time.
+	 *
+	 * @return whether the post went from draft to published
+	 */
+	boolean publish(Instant now) {
+		if (publishedAt != null) {
+			return false;
 		}
+		publishedAt = now;
+		return true;
 	}
 
 	void unpublish() {

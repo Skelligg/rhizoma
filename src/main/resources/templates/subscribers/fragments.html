@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* The email sign-up form. Its action is set with th:attr, not th:action, so that no CSRF
+       token, and therefore no session cookie, is added for readers. */-->
+<form th:fragment="signup" class="signup" method="post" th:attr="action=@{/subscribe}">
+	<label for="signup-email">Get an email when there is a new post</label><br>
+	<input id="signup-email" type="email" name="email" autocomplete="email" required placeholder="you@example.org">
+	<div class="hp" aria-hidden="true">
+		<label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label>
+	</div>
+	<button type="submit">Sign up</button>
+</form>
+
+<!--/* The plain page around each sign-up message. */-->
+<html th:fragment="page(title, content)">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title th:text="|${title} · rhizoma|">Title · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<h1 th:text="${title}">Title</h1>
+		<th:block th:replace="${content}"></th:block>
+	</main>
+	<footer>
+		<a th:href="@{/}">All posts</a>
+	</footer>
+</body>
+</html>
+
+</body>
+</html>

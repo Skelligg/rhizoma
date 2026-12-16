@@ -222,3 +222,11 @@ button {
 	height: 1px;
 	overflow: hidden;
 }
+
+/* The email sign-up form at the foot of pages. */
+.signup input[type="email"] {
+	font: inherit;
+	width: 18em;
+	max-width: 100%;
+	padding: 0.2em;
+}
