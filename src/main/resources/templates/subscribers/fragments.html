@@ -4,14 +4,25 @@
 
 <!--/* The email sign-up form. Its action is set with th:attr, not th:action, so that no CSRF
        token, and therefore no session cookie, is added for readers. */-->
-<form th:fragment="signup" class="signup" method="post" th:attr="action=@{/subscribe}">
-	<label for="signup-email">Get an email when there is a new post</label><br>
-	<input id="signup-email" type="email" name="email" autocomplete="email" required placeholder="you@example.org">
+<form th:fragment="signup(emailsStarted)" class="signup" method="post" th:attr="action=@{/subscribe}">
+	<p th:if="${emailsStarted}"><label for="signup-email">Get an email when there is a new post.</label></p>
+	<p th:unless="${emailsStarted}"><label for="signup-email">Leave your email address, and you will hear from rhizoma when the emails start.</label></p>
+	<p><input id="signup-email" type="email" name="email" autocomplete="email" required placeholder="you@example.org"></p>
 	<div class="hp" aria-hidden="true">
 		<label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label>
 	</div>
-	<button type="submit">Sign up</button>
+	<p><button type="submit">Sign up</button></p>
 </form>
+
+<!--/* The quiet "Email" link in the bottom right corner of the reader's pages. Pressing it opens
+       the sign-up box, and pressing it again closes it. A details element needs no JavaScript.
+       Uses: emailsStarted. */-->
+<details th:fragment="emailBox" class="email"><summary>Email</summary>
+	<div class="email-box">
+		<form th:replace="~{subscribers/fragments :: signup(${emailsStarted})}"></form>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
+	</div>
+</details>
 
 <!--/* The plain page around each sign-up message. */-->
 <html th:fragment="page(title, content)">

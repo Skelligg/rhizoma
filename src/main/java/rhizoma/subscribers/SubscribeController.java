@@ -4,6 +4,7 @@ import java.net.URI;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,9 +24,14 @@ class SubscribeController {
 
 	private final SubscribeLimits limits;
 
-	SubscribeController(Subscribers subscribers, SubscribeLimits limits) {
+	/** Until an email service is set up, addresses are kept and their confirmation waits. */
+	private final String signedUpPage;
+
+	SubscribeController(Subscribers subscribers, SubscribeLimits limits,
+			@Value("${spring.mail.host:}") String mailHost) {
 		this.subscribers = subscribers;
 		this.limits = limits;
+		this.signedUpPage = mailHost.isBlank() ? "subscribers/saved" : "subscribers/check-inbox";
 	}
 
 	@PostMapping("/subscribe")
@@ -35,7 +41,7 @@ class SubscribeController {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
 		if (!website.isEmpty()) {
-			return "subscribers/check-inbox";
+			return signedUpPage;
 		}
 		var address = Subscribers.normalise(email);
 		if (address.isEmpty()) {
@@ -49,7 +55,7 @@ class SubscribeController {
 			return "subscribers/problem";
 		}
 		subscribers.signUp(address.get());
-		return "subscribers/check-inbox";
+		return signedUpPage;
 	}
 
 	@GetMapping("/subscribe/confirm")

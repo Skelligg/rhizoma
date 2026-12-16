@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|${post.title()} · rhizoma|">Title · rhizoma</title>
 	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<link rel="alternate" type="application/rss+xml" title="rhizoma" th:href="@{/feed.xml}">
 	<script th:src="@{/js/video.js}" defer></script>
 </head>
 <body>
@@ -19,5 +20,6 @@
 
 		<section th:replace="~{comments/fragments :: comments}"></section>
 	</main>
+	<details th:replace="~{subscribers/fragments :: emailBox}"></details>
 </body>
 </html>

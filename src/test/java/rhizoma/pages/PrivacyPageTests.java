@@ -64,8 +64,24 @@ class PrivacyPageTests {
 	}
 
 	@Test
-	void frontPageDoesNotLinkToThePrivacyPage() {
-		assertThat(mvc.get().uri("/")).bodyText().doesNotContain("/privacy");
+	void frontPageLinksToThePrivacyPageOnlyInsideTheEmailBox() throws Exception {
+		String page = mvc.get().uri("/").exchange().getResponse().getContentAsString();
+		int box = page.indexOf("<div class=\"email-box\"");
+
+		assertThat(page.substring(0, box)).doesNotContain("/privacy");
+		assertThat(page.substring(box)).contains("href=\"/privacy\"");
+	}
+
+	@Test
+	void offersEmailSignUpLikeTheFrontPage() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("<details class=\"email\"><summary>Email</summary>")
+			.contains("action=\"/subscribe\"");
+	}
+
+	@Test
+	void explainsTheEmailList() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<h2>Email</h2>").contains("confirm");
 	}
 
 }

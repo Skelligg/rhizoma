@@ -60,6 +60,18 @@ class PostPageTests {
 	}
 
 	@Test
+	void offersEmailSignUpLikeTheFrontPage() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "a", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk()
+			.bodyText()
+			.contains("<details class=\"email\"><summary>Email</summary>")
+			.contains("<div class=\"email-box\">")
+			.contains("action=\"/subscribe\"")
+			.doesNotContain("_csrf");
+	}
+
+	@Test
 	void outsiderCannotReadADraft() {
 		PostFixtures.draft(jdbc, "unfinished", "Unfinished", "Not ready.");
 
@@ -105,8 +117,7 @@ class PostPageTests {
 			.doesNotContain("Previous page")
 			.doesNotContain("Next page")
 			.doesNotContain("/random")
-			.doesNotContain("All posts")
-			.doesNotContain("/subscribe");
+			.doesNotContain("All posts");
 	}
 
 }
