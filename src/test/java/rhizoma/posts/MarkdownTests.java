@@ -9,11 +9,57 @@ class MarkdownTests {
 	Markdown markdown = new Markdown();
 
 	@Test
-	void rendersParagraphsEmphasisAndLinks() {
-		// Links are marked "nofollow", which tells search engines not to count them as
-		// endorsements. That removes the reward for posting links as spam.
-		assertThat(markdown.toHtml("One *two* [three](https://example.org/a)."))
-			.isEqualTo("<p>One <em>two</em> <a rel=\"nofollow\" href=\"https://example.org/a\">three</a>.</p>\n");
+	void rendersParagraphsAndEmphasis() {
+		assertThat(markdown.toHtml("One *two* **three**.")).isEqualTo("<p>One <em>two</em> <strong>three</strong>.</p>\n");
+	}
+
+	@Test
+	void linkToAnotherSiteShowsWhereItGoes() {
+		// "nofollow" tells search engines not to count the link as an endorsement, which removes
+		// the reward for posting links as spam. "noopener" stops the other site reaching back.
+		assertThat(markdown.toHtml("See [the archive](https://example.org/a)."))
+			.isEqualTo("<p>See <a href=\"https://example.org/a\" rel=\"nofollow noopener\">the archive</a>"
+					+ " <span class=\"domain\">(example.org)</span>.</p>\n");
+	}
+
+	@Test
+	void linkToAnotherSiteLeavesOutWww() {
+		assertThat(markdown.toHtml("[the Met](https://www.metmuseum.org/)")).contains("(metmuseum.org)");
+	}
+
+	@Test
+	void linkWithinTheSiteIsAPlainLink() {
+		assertThat(markdown.toHtml("[a post](/posts/on-seams)"))
+			.isEqualTo("<p><a href=\"/posts/on-seams\">a post</a></p>\n");
+	}
+
+	@Test
+	void fullAddressOfThisSiteCountsAsWithinTheSite() {
+		assertThat(markdown.toHtml("[a post](https://rhizoma.eu/posts/on-seams) [another](https://www.rhizoma.eu/)"))
+			.doesNotContain("domain")
+			.doesNotContain("nofollow")
+			.contains("<a href=\"https://rhizoma.eu/posts/on-seams\">a post</a>");
+	}
+
+	@Test
+	void imageFromThisSiteIsShown() {
+		assertThat(markdown.toHtml("![A coat](/images/coat.jpg)"))
+			.isEqualTo("<p><img src=\"/images/coat.jpg\" alt=\"A coat\" /></p>\n");
+	}
+
+	@Test
+	void imageFromAnotherSiteBecomesALink() {
+		// Embedding it would make every reader's browser contact the other site.
+		assertThat(markdown.toHtml("![A coat](https://example.org/coat.jpg)"))
+			.doesNotContain("<img")
+			.contains("<a href=\"https://example.org/coat.jpg\" rel=\"nofollow noopener\">A coat</a>")
+			.contains("(example.org)");
+	}
+
+	@Test
+	void imageFromAnotherSiteWithoutDescriptionIsLinkedByItsAddress() {
+		assertThat(markdown.toHtml("![](https://example.org/coat.jpg)"))
+			.contains(">https://example.org/coat.jpg</a>");
 	}
 
 	@Test
