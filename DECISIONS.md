@@ -84,7 +84,8 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 - At launch the forum covers **creative work only**: garments, designers, collections, construction, history, criticism, making your own.
 - Practical sourcing ("where does one find this designer") is allowed inside a discussion.
-- Personal style (outfit sharing) and acquisition (deals, resale value, legit checks) are not in scope at launch. Whether to open either one later is to be discussed by the forum as a group.
+- Personal style (outfit sharing) is not in scope at launch. Whether to open it later is to be discussed by the forum as a group.
+- Acquisition (trading, deals, resale value, legit checks) is not part of stage 0. It opens as its own topic space in stage 1 (decided 2026-12-16), so it stays apart from the creative discussion.
 
 ## Governance
 
@@ -134,7 +135,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 **Topic spaces.**
 
 - A small fixed set of spaces, defined by the owner. Members propose new spaces in the meta section; a space is added when discussion supports it. Members cannot create spaces on their own.
-- Draft set at launch (names can change): Designers and collections; Making; History and criticism; Meta.
+- Draft set at launch (names can change): Designers and collections; Making; History and criticism; Trading (added 2026-12-16); Meta.
 - Tags inside a space carry finer topics (a designer, an era, a technique) and link to the wiki pages on the same subject.
 - One kind of thread: a written piece, which may contain links and images. A bare link without commentary is not a thread.
 
@@ -292,6 +293,7 @@ Decided 2026-12-15, replacing the planned marketplace.
   - Before the forum wave, one trusted person holds a sealed copy of the access and backup keys.
 - **Email.** A European delivery service, reached over standard SMTP so the provider can be swapped by changing configuration. Open tracking and click tracking are switched off. Notification emails are thin: they say something happened and link to the site, and never carry private content. Opt-in emails carry an unsubscribe link. SPF, DKIM and DMARC records are set up with the domain. The provider is chosen at setup, after checking current terms.
 - **Code hosting.** GitHub to start, public from the first commit. Moving to, or mirroring on, another host (such as Codeberg) is open; the owner wants to research it. Secrets and private configuration never enter the repository. A stated private contact address for security reports.
+- **Security is not hand-made** (decided 2026-12-16). Sign-in, sessions, password storage, password reset, email confirmation tokens and protection against forms from other sites use Spring Security and Spring Session, not code written for this project. Backups use standard tools (such as `pg_dump` and an encrypting backup tool), not scripts of our own. The project's own code only builds the forms and emails around them.
 - **Architecture.** A modular monolith: one application, with sections by feature (accounts, posts, comments, moderation; later wiki, invites, messages). Sections use each other only through a small declared surface. Spring Modulith checks those borders in the test run, so a violation fails the build. No microservices.
 
 ## Working method
