@@ -78,4 +78,47 @@ class PostPageTests {
 		assertThat(mvc.get().uri("/posts/title")).hasStatusOk().bodyText().doesNotContain("<img src=x");
 	}
 
+	@Test
+	void linksToThePreviousAndNextPublishedPost() {
+		PostFixtures.published(jdbc, "first", "First", "a", Instant.parse("2026-01-01T09:00:00Z"));
+		PostFixtures.draft(jdbc, "draft", "Draft", "b");
+		PostFixtures.published(jdbc, "second", "Second", "c", Instant.parse("2026-01-02T09:00:00Z"));
+		PostFixtures.published(jdbc, "future", "Future", "d", Instant.now().plus(1, ChronoUnit.DAYS));
+		PostFixtures.published(jdbc, "third", "Third", "e", Instant.parse("2026-01-03T09:00:00Z"));
+
+		assertThat(mvc.get().uri("/posts/second")).hasStatusOk()
+			.bodyText()
+			.contains("<a href=\"/posts/first\" rel=\"prev\">")
+			.contains("<a href=\"/posts/third\" rel=\"next\">");
+	}
+
+	@Test
+	void firstAndNewestPostSaySo() {
+		PostFixtures.published(jdbc, "first", "First", "a", Instant.parse("2026-01-01T09:00:00Z"));
+		PostFixtures.published(jdbc, "second", "Second", "b", Instant.parse("2026-01-02T09:00:00Z"));
+
+		assertThat(mvc.get().uri("/posts/first")).bodyText().contains("This is the first page.").doesNotContain("rel=\"prev\"");
+		assertThat(mvc.get().uri("/posts/second")).bodyText().contains("This is the newest page.").doesNotContain("rel=\"next\"");
+	}
+
+	@Test
+	void linksBackToAllPosts() {
+		PostFixtures.published(jdbc, "first", "First", "a", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/first")).bodyText().contains("<a href=\"/\">All posts</a>");
+	}
+
+	@Test
+	void randomPageOpensAPublishedPost() {
+		PostFixtures.published(jdbc, "only", "Only", "a", YESTERDAY);
+		PostFixtures.draft(jdbc, "draft", "Draft", "b");
+
+		assertThat(mvc.get().uri("/random")).hasStatus3xxRedirection().hasRedirectedUrl("/posts/only");
+	}
+
+	@Test
+	void randomPageWithNothingPublishedGoesToTheFrontPage() {
+		assertThat(mvc.get().uri("/random")).hasStatus3xxRedirection().hasRedirectedUrl("/");
+	}
+
 }

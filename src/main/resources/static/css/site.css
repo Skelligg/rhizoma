@@ -1,35 +1,69 @@
-/* Plain readable defaults. The visual design is a separate piece of work. */
+/* Light, plain and left-aligned. Only system fonts, so nothing loads from outside. */
 
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
+	--text: #111;
+	--quiet: #555;
+	--rule: #ccc;
+}
+
+html {
+	background: #fff;
+	color: var(--text);
 }
 
 body {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: 1.125rem;
-	line-height: 1.6;
+	padding: 1.5em 1.25em 3em;
+	font: 18px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-header,
-main {
-	max-width: 40rem;
-	margin: 0 auto;
-	padding: 1rem;
+a {
+	color: #0000ee;
 }
 
-.posts {
+a:visited {
+	color: #551a8b;
+}
+
+footer {
+	margin-top: 3em;
+	font-size: 0.85em;
+}
+
+footer a {
+	margin-right: 1em;
+}
+
+/* The front page: one link per line, newest at the top. */
+.index {
 	list-style: none;
+	margin: 0;
 	padding: 0;
+	font-size: 30px;
 }
 
-.posts li {
-	margin-bottom: 1rem;
+.index li {
+	margin: 0 0 0.35em;
 }
 
-.posts time {
-	display: block;
-	font-size: 0.875rem;
+/* A post: left-aligned, with a line length that is comfortable to read. */
+.post,
+.onward,
+.comments {
+	max-width: 36em;
+}
+
+.post h1 {
+	font-size: 1.6em;
+	line-height: 1.25;
+	margin: 0 0 0.3em;
+}
+
+.meta {
+	color: var(--quiet);
+	font-size: 0.9em;
+	margin-top: 0;
 }
 
 .post-body img {
@@ -39,6 +73,19 @@ main {
 
 /* Where a link to another site leads, in brackets after it. */
 .domain {
+	color: var(--quiet);
 	font-size: 0.85em;
-	opacity: 0.7;
+}
+
+.onward {
+	border-top: 1px solid var(--rule);
+	border-bottom: 1px solid var(--rule);
+	margin: 2em 0;
+	padding: 0.2em 0;
+}
+
+.onward .turn {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
 }

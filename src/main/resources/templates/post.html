@@ -7,16 +7,28 @@
 	<link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
-	<header>
-		<p><a th:href="@{/}">rhizoma</a></p>
-	</header>
 	<main>
-		<article>
+		<article class="post">
 			<h1 th:text="${post.title()}">Title</h1>
-			<p><time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
+			<p class="meta"><time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
 			<!--/* bodyHtml is produced by Markdown.toHtml, which escapes any HTML the author wrote. */-->
 			<div class="post-body" th:utext="${post.bodyHtml()}">Body</div>
 		</article>
+
+		<!--/* Turning pages shows no titles, like a book: you find out by turning. */-->
+		<nav class="onward" aria-label="Other posts">
+			<p class="turn">
+				<a th:if="${previous}" th:href="@{/posts/{slug}(slug=${previous.slug()})}" rel="prev">&larr; Previous page</a>
+				<span th:unless="${previous}">This is the first page.</span>
+				<a th:if="${next}" th:href="@{/posts/{slug}(slug=${next.slug()})}" rel="next">Next page &rarr;</a>
+				<span th:unless="${next}">This is the newest page.</span>
+			</p>
+			<p><a th:href="@{/random}" rel="nofollow">Open a random page</a></p>
+		</nav>
 	</main>
+
+	<footer>
+		<a th:href="@{/}">All posts</a>
+	</footer>
 </body>
 </html>

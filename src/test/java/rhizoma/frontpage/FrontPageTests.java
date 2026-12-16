@@ -42,8 +42,14 @@ class FrontPageTests {
 		String page = body("/");
 
 		assertThat(page).contains("href=\"/posts/older\"").contains("href=\"/posts/newer\"");
-		assertThat(page).contains("20 February 2026");
 		assertThat(page.indexOf("The newer post")).isLessThan(page.indexOf("The older post"));
+	}
+
+	@Test
+	void isOnlyAListOfTitles() {
+		PostFixtures.published(jdbc, "newer", "The newer post", "The body.", Instant.parse("2026-02-20T09:00:00Z"));
+
+		assertThat(body("/")).doesNotContain("20 February 2026").doesNotContain("The body.");
 	}
 
 	@Test

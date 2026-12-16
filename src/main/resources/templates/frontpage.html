@@ -7,18 +7,14 @@
 	<link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
-	<header>
-		<h1>rhizoma</h1>
-		<p>Fashion as a creative act.</p>
-	</header>
 	<main>
 		<p th:if="${posts.isEmpty()}">Nothing published yet.</p>
-		<ol class="posts" th:unless="${posts.isEmpty()}">
+		<!--/* Only the titles, newest first. */-->
+		<ul class="index" th:unless="${posts.isEmpty()}">
 			<li th:each="post : ${posts}">
 				<a th:href="@{/posts/{slug}(slug=${post.slug()})}" th:text="${post.title()}">Title</a>
-				<time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time>
 			</li>
-		</ol>
+		</ul>
 	</main>
 </body>
 </html>
