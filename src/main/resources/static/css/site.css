@@ -297,25 +297,16 @@ button {
 	cursor: pointer;
 }
 
-/* The quiet link back to the front page, top right, matching the Email link bottom right. */
+/* The quiet link back to the front page, on its own line above the post. */
 .home-link {
-	position: absolute;
-	top: 1em;
-	right: 1.25em;
+	display: inline-block;
+	margin-bottom: 1.25em;
 	font-size: 0.85em;
 }
 
 .home-link,
 .home-link:visited {
 	color: var(--quiet);
-}
-
-@media (max-width: 40em) {
-	.home-link {
-		font-size: 0.75em;
-		right: 0.9em;
-		top: 0.75em;
-	}
 }
 
 /* The small link to the privacy page, inside the opened comment form. */
