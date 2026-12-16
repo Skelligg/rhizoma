@@ -205,6 +205,12 @@ button {
 	display: inline;
 }
 
+/* Approve and Delete under a comment: small, so they do not compete with the writing. */
+.owner-actions button {
+	font-size: 0.75em;
+	padding: 0.1em 0.5em;
+}
+
 .comment-form textarea {
 	font: inherit;
 	width: 100%;
