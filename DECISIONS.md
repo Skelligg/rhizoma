@@ -31,17 +31,24 @@ The decisions in this file describe the destination. The site is built in waves,
 
 **Stage 1: members.** Built while stage 0 runs, and launched when it is ready. Extra features that happen to be finished can ship with it, but stage 1 does not wait for them.
 
-- **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with an avatar and short text.
+- **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with a short text. No avatars (decided 2026-12-16): a member is recognised by their name and the colour it is shown in, which they choose.
 - **Invite links.** One per video, each with an expiry or a use limit, placed in video descriptions and sent to the email list. A screen for the owner to create them and see how many joined through each. Members who join this way are the founding cohort, sponsored by the owner.
 - **Posts by members**, from the first day, with the same editor. Edit and delete own post.
 - **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
 - **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. The owner's posts and members' posts look the same.
+- **Topic spaces** (moved into stage 1 on 2026-12-16; see "Forum shape"). Stage 1 is where the blog becomes a forum: posts and threads sit in a few broad spaces that readers can explore, such as designers.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
 - **Fixed pages.** Rules, and a contact address for complaints and security reports.
 - **Member rights.** Account deletion works from the first day. Data export is done by hand on request until it is automated.
 - **Backups** must be running before accounts open.
 
-**Later waves**, in the order the need appears: topic spaces and tags, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
+**Stage 2: the wiki and designers** (decided 2026-12-16).
+
+- The wiki arrives once there are enough posts and threads to draw from (see "Wiki").
+- The owner contacts designers: to invite them onto the site, or at least to interview them for the blog. Interviews give the site credibility, give members something to discuss, and let members meet designers.
+- An Instagram account that promotes the writing may start in stage 1 or 2. It carries excerpts and points back to the site; the writing itself lives only on rhizoma, and nothing from Instagram is embedded on the site.
+
+**Later waves**, in the order the need appears: tags, the public moderation log and remaining moderation tools, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
 
 Before the forum wave, recruit five to ten people who commit to posting.
 
@@ -121,7 +128,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 - Chronological order: newest post first (decided 2026-12-15, replacing order by recent activity). A new comment does not move a post up. There is no vote-ranked feed.
 - Discovery happens through links. Writers link their posts to other posts, and a reader moves on from one post to the next by following them, as in the diary reading idea. Most readers will not follow every link, and that is fine.
-- Topic-divided spaces, once there are enough posts to need them.
+- Topic-divided spaces, from stage 1.
 - Nested comment replies (stage 1). Reddit's nested comments are the model the owner likes. Reddit is not a model for anything else: the layout has moved away from it.
 
 **Topic spaces.**
@@ -168,7 +175,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 ## Wiki
 
-- A minimal wiki, built as one of the later waves and seeded by the owner: Markdown pages, full revision history, revert. Reference pages the owner writes during stage 0 become its first pages.
+- A minimal wiki, built in stage 2 and seeded by the owner: Markdown pages, full revision history, revert. Reference pages the owner writes during stage 0 become its first pages.
 - Any member can edit. Every change is in the public history. Moderators can revert.
 - The wiki is factual and attributes views to their sources. Argument belongs in a forum thread linked to the page.
 - Wiki edits feed the hidden reputation.
@@ -189,7 +196,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - **Public, not indexed:** the moderation log without affected members' names, and the meta space.
 - **Members only:** applications, the moderation log with names, hidden posts (behind a click), the invite chain.
 - **Moderators only:** the queue, reports, appeals, who reported what.
-- **Profiles:** each member chooses public or members-only. The default is members-only. Outsiders always see the pseudonym and avatar beside posts.
+- **Profiles:** each member chooses public or members-only. The default is members-only. Outsiders always see the pseudonym, in its colour, beside posts.
 
 ## Private messages
 
@@ -231,11 +238,11 @@ Decided 2026-12-15, replacing the planned marketplace.
 
 ## Expression, not status
 
-- Every member gets the same full toolkit from the first day: avatar, name colour and style, and a profile page they design.
+- Every member gets the same full toolkit from the first day: name colour and style, and a profile page they design. No avatars (decided 2026-12-16).
 - Nothing is earned and nothing is bought. No awarded badges, no donor badge.
 - A profile can list plain facts such as wiki pages written and threads started, as a record and not as an award.
-- Full freedom on the member's own profile page; a restrained set (avatar, name colour) inside threads.
-- Version 1 can start with avatar, colour and a simple profile, and grow from there.
+- Full freedom on the member's own profile page; only the name colour inside threads.
+- Version 1 can start with the name colour and a simple profile, and grow from there.
 
 ## Independence
 
@@ -325,7 +332,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 - Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
 - Whether profiles allow custom CSS (a security question).
-- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join.
+- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join. The owner leans (2026-12-16) towards members choosing their own names.
 
 ## Still open
 
