@@ -62,10 +62,6 @@ final class CommenterCookie {
 		response.addCookie(cookie(token, (int) LIFETIME.toSeconds(), request));
 	}
 
-	static void clear(HttpServletRequest request, HttpServletResponse response) {
-		response.addCookie(cookie("", 0, request));
-	}
-
 	private static Cookie cookie(String value, int maxAge, HttpServletRequest request) {
 		Cookie cookie = new Cookie(NAME, value);
 		cookie.setPath("/");

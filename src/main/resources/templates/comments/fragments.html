@@ -37,6 +37,9 @@
 		<summary>Leave a comment</summary>
 		<div th:replace="~{comments/fragments :: commentForm(${post}, '', ${commentStarted}, ${commenterName})}"></div>
 		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
+		<!--/* Shows a refused comment's message above the form without leaving the page.
+		       Without it the message opens as a page with the text kept. */-->
+		<script th:src="@{/js/comments.js}" defer></script>
 	</details>
 </section>
 
@@ -56,10 +59,6 @@
 	</form>
 	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}"
 		th:style="${commenterColour != null} ? |color: ${commenterColour}|">zvarok pselyx</b>.</p>
-	<form th:if="${name != null and name != ownerHandle}" method="post" th:attr="action=@{/comments/forget}" class="forget">
-		<input type="hidden" name="post" th:value="${post.slug()}">
-		<button type="submit">Forget me</button> <span class="meta">deletes the cookie; your earlier comments stay.</span>
-	</form>
 </div>
 
 <!--/* A comment on the owner's comments desk. */-->
