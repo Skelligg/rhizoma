@@ -1,0 +1,162 @@
+package rhizoma.comments;
+
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Saving, showing, approving and deleting comments. */
+@Service
+@Transactional
+@EnableConfigurationProperties(CommentProperties.class)
+class CommentService {
+
+	/** The most characters a comment may have. */
+	static final int LONGEST = 5000;
+
+	/** The name the owner's comments appear under. */
+	static final String OWNER_NAME = "rhizoma";
+
+	/** Anything that looks like a web address. Most spam exists to post one. */
+	private static final Pattern LINK = Pattern.compile("(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|store|app|link|click|eu|de|uk)\\b)");
+
+	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
+		.withZone(ZoneOffset.UTC);
+
+	/** A comment as a page shows it. */
+	record Shown(long id, String name, boolean byOwner, String body, String date, boolean held, String postSlug,
+			String postTitle) {
+	}
+
+	/** What happened to a comment that was sent. */
+	sealed interface Outcome {
+
+		/** Saved. {@code newToken} is set when this browser needs its cookie. */
+		record Saved(long id, boolean held, String newToken) implements Outcome {
+		}
+
+		record Refused(String message) implements Outcome {
+		}
+
+	}
+
+	private static final String SELECT = """
+			select c.id, coalesce(m.name, '%s') as name, c.commenter_id is null as by_owner, c.body, c.created_at,
+			       c.held, p.slug, p.title
+			from comment c
+			join post p on p.id = c.post_id
+			left join commenter m on m.id = c.commenter_id
+			""".formatted(OWNER_NAME);
+
+	private static final RowMapper<Shown> SHOWN = (rs, n) -> new Shown(rs.getLong("id"), rs.getString("name"),
+			rs.getBoolean("by_owner"), rs.getString("body"), DATE.format(rs.getTimestamp("created_at").toInstant()),
+			rs.getBoolean("held"), rs.getString("slug"), rs.getString("title"));
+
+	private final JdbcClient jdbc;
+
+	CommentService(JdbcClient jdbc) {
+		this.jdbc = jdbc;
+	}
+
+	/**
+	 * Saves a comment. A comment with a link is held for the owner unless the owner wrote it.
+	 *
+	 * @param token the browser's commenter token, if it has one; ignored for the owner
+	 */
+	Outcome comment(long postId, Optional<String> token, String body, boolean byOwner) {
+		String text = body == null ? "" : body.strip();
+		if (text.isEmpty()) {
+			return new Outcome.Refused("The comment is empty.");
+		}
+		if (text.length() > LONGEST) {
+			return new Outcome.Refused("The comment is too long. Keep it under 5,000 characters.");
+		}
+		boolean held = !byOwner && LINK.matcher(text).find();
+		Long commenterId = null;
+		String newToken = null;
+		if (!byOwner) {
+			Optional<Long> known = token.flatMap(this::commenterId);
+			if (known.isPresent()) {
+				commenterId = known.get();
+			}
+			else {
+				newToken = CommenterCookie.newToken();
+				commenterId = newCommenter(CommenterCookie.hash(newToken));
+			}
+		}
+		long id = jdbc.sql("insert into comment (post_id, commenter_id, body, held) values (?, ?, ?, ?) returning id")
+			.params(postId, commenterId, text, held)
+			.query(Long.class)
+			.single();
+		return new Outcome.Saved(id, held, newToken);
+	}
+
+	@Transactional(readOnly = true)
+	List<Shown> forPost(long postId, boolean includeHeld) {
+		return jdbc.sql(SELECT + " where c.post_id = ? and (? or not c.held) order by c.created_at, c.id")
+			.params(postId, includeHeld)
+			.query(SHOWN)
+			.list();
+	}
+
+	@Transactional(readOnly = true)
+	List<Shown> held() {
+		return jdbc.sql(SELECT + " where c.held order by c.created_at, c.id").query(SHOWN).list();
+	}
+
+	@Transactional(readOnly = true)
+	List<Shown> recent(int howMany) {
+		return jdbc.sql(SELECT + " where not c.held order by c.created_at desc, c.id desc limit ?")
+			.param(howMany)
+			.query(SHOWN)
+			.list();
+	}
+
+	@Transactional(readOnly = true)
+	Optional<String> nameFor(String token) {
+		return jdbc.sql("select name from commenter where token_hash = ?")
+			.param(CommenterCookie.hash(token))
+			.query(String.class)
+			.optional();
+	}
+
+	boolean approve(long id) {
+		return jdbc.sql("update comment set held = false where id = ?").param(id).update() > 0;
+	}
+
+	boolean delete(long id) {
+		return jdbc.sql("delete from comment where id = ?").param(id).update() > 0;
+	}
+
+	private Optional<Long> commenterId(String token) {
+		return jdbc.sql("select id from commenter where token_hash = ?")
+			.param(CommenterCookie.hash(token))
+			.query(Long.class)
+			.optional();
+	}
+
+	/** A new commenter with a name nobody else has. */
+	private long newCommenter(String tokenHash) {
+		for (int attempt = 0;; attempt++) {
+			String name = attempt < 20 ? Names.random() : Names.withNumber(Names.random());
+			Optional<Long> id = jdbc
+				.sql("insert into commenter (token_hash, name) values (?, ?) on conflict do nothing returning id")
+				.params(tokenHash, name)
+				.query(Long.class)
+				.optional();
+			if (id.isPresent()) {
+				return id.get();
+			}
+		}
+	}
+
+
+}

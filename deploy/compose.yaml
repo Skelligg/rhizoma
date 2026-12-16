@@ -30,6 +30,9 @@ services:
       RHIZOMA_OWNER_PASSWORD: ${OWNER_PASSWORD:?set OWNER_PASSWORD in deploy/.env}
       RHIZOMA_OWNER_LOGINATTEMPTS: ${OWNER_LOGIN_ATTEMPTS:?set OWNER_LOGIN_ATTEMPTS in deploy/.env}
       RHIZOMA_OWNER_LOGINWINDOW: ${OWNER_LOGIN_WINDOW:?set OWNER_LOGIN_WINDOW in deploy/.env}
+      RHIZOMA_COMMENTS_PERADDRESS: ${COMMENTS_PER_ADDRESS:?set COMMENTS_PER_ADDRESS in deploy/.env}
+      RHIZOMA_COMMENTS_WINDOW: ${COMMENTS_WINDOW:?set COMMENTS_WINDOW in deploy/.env}
+      RHIZOMA_COMMENTS_MINSECONDS: ${COMMENTS_MIN_SECONDS:?set COMMENTS_MIN_SECONDS in deploy/.env}
       RHIZOMA_IMAGES_DIRECTORY: /data/images
       # The application sits behind Caddy and trusts the address and scheme Caddy passes on.
       SERVER_FORWARD_HEADERS_STRATEGY: native

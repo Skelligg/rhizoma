@@ -172,3 +172,53 @@ button {
 	border: 0;
 	display: block;
 }
+
+/* Comments under a post. */
+.comment-list {
+	list-style: none;
+	padding: 0;
+}
+
+.comment-list li {
+	margin-bottom: 1.5em;
+}
+
+.comment-list .meta {
+	margin-bottom: 0.2em;
+}
+
+.comment-body {
+	margin-top: 0;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.comment-list .held {
+	border-left: 3px solid var(--rule);
+	padding-left: 0.6em;
+}
+
+.by-owner {
+	text-decoration: underline;
+}
+
+.owner-actions form,
+.forget {
+	display: inline;
+}
+
+.comment-form textarea {
+	font: inherit;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.3em;
+}
+
+/* The field only bots fill in: out of sight and out of reach. */
+.hp {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
