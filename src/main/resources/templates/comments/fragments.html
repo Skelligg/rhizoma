@@ -3,7 +3,7 @@
 <body>
 
 <!--/* The comments and the form under a post. Uses: post, comments, commentStarted,
-       commenterName, commentingAsOwner, commentHeld. */-->
+       commenterName, commenterColour, commentingAsOwner, commentHeld. */-->
 <section class="comments" id="comments" th:fragment="comments">
 	<h2 th:unless="${comments.isEmpty()}" th:text="${comments.size() == 1 ? '1 comment' : comments.size() + ' comments'}">2 comments</h2>
 
@@ -12,7 +12,8 @@
 	<ol class="comment-list" th:unless="${comments.isEmpty()}">
 		<li th:each="comment : ${comments}" th:id="|comment-${comment.id()}|" th:classappend="${comment.held()} ? 'held'">
 			<p class="meta">
-				<b th:text="${comment.name()}" th:classappend="${comment.byOwner()} ? 'by-owner'">linen heron</b>,
+				<b th:text="${comment.name()}" th:classappend="${comment.byOwner()} ? 'by-owner'"
+					th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</b>,
 				<span th:text="${comment.date()}">5 March 2026</span>
 				<span th:if="${comment.held()}">· waiting for approval</span>
 			</p>
@@ -53,7 +54,8 @@
 		</div>
 		<p><button type="submit">Send</button></p>
 	</form>
-	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}">linen heron</b>.</p>
+	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}"
+		th:style="${commenterColour != null} ? |color: ${commenterColour}|">zvarok pselyx</b>.</p>
 	<form th:if="${name != null and name != ownerHandle}" method="post" th:attr="action=@{/comments/forget}" class="forget">
 		<input type="hidden" name="post" th:value="${post.slug()}">
 		<button type="submit">Forget me</button> <span class="meta">deletes the cookie; your earlier comments stay.</span>
@@ -63,7 +65,7 @@
 <!--/* A comment on the owner's comments desk. */-->
 	<li th:fragment="row(comment, waiting)">
 	<p class="meta">
-		<b th:text="${comment.name()}">linen heron</b>, <span th:text="${comment.date()}">5 March 2026</span>,
+		<b th:text="${comment.name()}" th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</b>, <span th:text="${comment.date()}">5 March 2026</span>,
 		on <a th:href="@{/posts/{slug}(slug=${comment.postSlug()})}" th:text="${comment.postTitle()}">On seams</a>
 	</p>
 	<p class="comment-body" th:text="${comment.body()}">The comment.</p>

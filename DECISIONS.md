@@ -17,10 +17,10 @@ The decisions in this file describe the destination. The site is built in waves,
   - Anyone can comment. Commenters do not type a name: the site gives them one.
   - A comment appears straight away. A comment that contains a link is held until the owner approves it.
   - Bots are turned away by checks in the application itself: a hidden field that people never fill in, a minimum time between loading the page and sending the form, and a limit of a few comments per hour from one address. The address is held in memory for that limit and is not stored. No captcha service and nothing from a third party.
-  - The first comment from a browser stores a random number in a cookie, and the site turns that number into a name made of two words (for example "linen heron"). Every later comment from that browser gets the same name. A new device or cleared cookies gives a new name. The cookie is set only when someone sends a comment, never for reading, and is used for nothing else. A line beside the comment button says so, and a link lets the commenter forget the cookie. Nothing about the IP address goes into the name.
+  - The first comment from a browser stores a random number in a cookie, and the site grows from that number a name of two made-up words and a digit, and a colour for it (for example "zvarok pselyx 7" in teal). The words follow one sound: each opens on a hiss or a click (s, z, x, k, q, p, or a dense cluster like dn, ps, skr), moves through a resonant middle, and snaps shut on a hard ending. The colour is any hue, darkened until it reads clearly on white. Every later comment from that browser gets the same name and colour. A new device or cleared cookies gives a new name. The cookie is set only when someone sends a comment, never for reading, and is used for nothing else. A line beside the comment button says so, and a link lets the commenter forget the cookie. Nothing about the IP address goes into the name.
   - The owner can delete any comment and sees a list of held comments to approve or delete.
   - The owner checks comments by hand, about once a day, with Claude Code's help when wanted. No spam classifier runs in the application.
-  - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over.
+  - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over. Members choose the colour of their handle (decided 2026-12-11), from colours that read clearly on white.
 - **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
 - Opt-in email for new posts, and an RSS feed. The email list gathered here becomes the first group to be invited.
 - Charter and privacy page.
@@ -314,6 +314,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 - Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
 - Whether profiles allow custom CSS (a security question).
+- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join.
 
 ## Still open
 
