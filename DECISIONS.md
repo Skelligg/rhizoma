@@ -338,6 +338,7 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 - Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country. It becomes pressing as soon as donations pay the owner (2026-12-16): income from the site has tax and registration consequences in Belgium, and the privacy page will then need to name who runs the site.
 - Whether profiles allow custom CSS (a security question).
+- rhizoma clothing (idea, 2026-12-16). Years from now, if the site does well, rhizoma might make and sell clothes of its own. Not decided. It would need to be squared with the charter (fashion as a creative act, not a commodity), with "no paid placement, for anyone including the owner", and with the money rules, and members would discuss it first.
 - Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join. The owner leans (2026-12-16) towards members choosing their own names.
 
 ## Still open
