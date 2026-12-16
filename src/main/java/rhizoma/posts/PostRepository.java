@@ -21,6 +21,11 @@ interface PostRepository extends Repository<Post, Long> {
 
 	boolean existsBySlug(String slug);
 
+	Optional<Post> findBySlug(String slug);
+
+	Optional<Post> findFirstByTitleIgnoreCaseAndPublishedAtLessThanEqualOrderByPublishedAtDesc(String title,
+			Instant moment);
+
 	boolean existsBySlugAndIdNot(String slug, Long id);
 
 	/** Every post for the owner's list: drafts first, then the newest. */

@@ -12,7 +12,7 @@
 		<p><a th:href="@{/write}">Desk</a></p>
 		<h1>Posts</h1>
 		<p th:if="${message}" class="notice" th:text="${message}">Saved.</p>
-		<p><a th:href="@{/write/posts/new}">Write a new post</a></p>
+		<p><a th:href="@{/write/import}">Import a note from Obsidian</a> · <a th:href="@{/write/posts/new}">Write a new post</a></p>
 		<p th:if="${posts.isEmpty()}">No posts yet.</p>
 		<ul class="owner-list" th:unless="${posts.isEmpty()}">
 			<li th:each="post : ${posts}">

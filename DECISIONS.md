@@ -24,7 +24,8 @@ The decisions in this file describe the destination. The site is built in waves,
   - When accounts arrive in stage 1, comments by members replace the anonymous form. Deleting and holding carry over. Members choose the colour of their handle (decided 2026-12-11), from colours that read clearly on white.
 - **No cookie banner.** The site sets only cookies that the visitor asks for or that the site cannot work without: the commenter's name cookie (only once they send a comment) and, later, the login session. Nothing for analytics or tracking. The privacy page lists every cookie.
 - Opt-in email for new posts, and an RSS feed.
-- **Older pieces** (decided 2026-12-15). The owner reworks older notes into posts, as filler for readers who look back and so the site shows content from the first visit. Each gets the date of the video it belonged to, not the day it goes up, and ends with an addendum of the owner's current thoughts. There is no screen for this: the owner saves the piece as a draft and sets its publish date in the database by hand. A draft given a date this way is never announced by email to subscribers, and takes its place in time on the front page. The email list gathered here becomes the first group to be invited.
+- **Older pieces** (decided 2026-12-15, changed 2026-12-16). The owner reworks older notes into posts, as filler for readers who look back and so the site shows content from the first visit. They are posted one by one like any other post and carry the day they go up. Each ends with an author's note that says when the piece was first written and adds the owner's current thoughts. The email list gathered here becomes the first group to be invited.
+- **Importing from Obsidian** (decided 2026-12-16). The owner writes in Obsidian. The desk has one form that takes a note's file and its pictures and makes a draft post from them: the title is the note's name or its `title` property, pictures are uploaded, links to notes that are published posts become links and other links plain text, and Obsidian comments are left out. Importing the same note again updates the post. The editor stays for small fixes.
 - Privacy page. The charter stays in this file, not on the site, until the move to a forum (decided 2026-12-15).
 - Public, cached, with a plain typographic look that reads well on a phone.
 
@@ -172,6 +173,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - The wiki is factual and attributes views to their sources. Argument belongs in a forum thread linked to the page.
 - Wiki edits feed the hidden reputation.
 - The wiki is also what newcomers learn from before they apply.
+- **Designer pages** (decided 2026-12-16). The wiki opens on one plain list of designer names, each with the number of posts about them beside it, after the designers list of archivings.net. A designer's page is mainly the list of posts and threads about that designer. Each designer has one page; other spellings of the name lead to it, so the list does not split as tags do. When a designer is also a member of the site, they may get a second section, their own designer page, beside the posts about them; how the two fit together is for a later design round.
 
 ## Accounts and identity
 
