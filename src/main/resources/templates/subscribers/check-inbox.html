@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{subscribers/fragments :: page('Check your inbox', ~{::section})}">
 <body>
-<section>
+<section th:fragment="message">
 	<p>Check your inbox. If the address is not signed up yet, an email with a link to confirm it is on its way.</p>
 	<p>Nothing is sent until the link is opened and confirmed.</p>
 </section>

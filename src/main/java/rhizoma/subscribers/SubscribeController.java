@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -34,12 +35,23 @@ class SubscribeController {
 		this.signedUpPage = mailHost.isBlank() ? "subscribers/saved" : "subscribers/check-inbox";
 	}
 
+	/**
+	 * Signs an address up. The sign-up box sends the form with subscribe.js and the header
+	 * {@code X-Requested-With}; it then gets only the message, which the script puts into the box.
+	 * Without the script the reader gets the same message as a page of its own.
+	 */
 	@PostMapping("/subscribe")
 	String subscribe(@RequestParam(defaultValue = "") String email, @RequestParam(defaultValue = "") String website,
-			HttpServletRequest request, Model model) {
+			@RequestHeader(name = "X-Requested-With", required = false) String inBox, HttpServletRequest request,
+			Model model) {
 		if (!fromThisSite(request)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
+		String view = answer(email, website, request, model);
+		return inBox == null ? view : view + " :: message";
+	}
+
+	private String answer(String email, String website, HttpServletRequest request, Model model) {
 		if (!website.isEmpty()) {
 			return signedUpPage;
 		}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{subscribers/fragments :: page('Email for new posts', ~{::section})}">
 <body>
-<section>
+<section th:fragment="message">
 	<p class="notice" th:text="${message}">That does not look like an email address.</p>
-	<form method="post" th:attr="action=@{/subscribe}">
+	<form class="signup" method="post" th:attr="action=@{/subscribe}">
 		<p><label>Email address<br><input type="email" name="email" th:value="${email}" required></label></p>
 		<input type="hidden" name="website" value="">
 		<p><button type="submit">Sign up</button></p>

@@ -16,12 +16,14 @@
 
 <!--/* The quiet "Email" link in the bottom right corner of the reader's pages. Pressing it opens
        the sign-up box, and pressing it again closes it. A details element needs no JavaScript.
-       Uses: emailsStarted. */-->
+       subscribe.js sends the form without leaving the page and shows the answer in the box;
+       without it the answer opens as a page. Uses: emailsStarted. */-->
 <details th:fragment="emailBox" class="email"><summary>Email</summary>
 	<div class="email-box">
 		<form th:replace="~{subscribers/fragments :: signup(${emailsStarted})}"></form>
 		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
 	</div>
+	<script th:src="@{/js/subscribe.js}" defer></script>
 </details>
 
 <!--/* The plain page around each sign-up message. */-->
