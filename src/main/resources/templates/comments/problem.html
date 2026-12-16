@@ -11,7 +11,7 @@
 	<main class="comments">
 		<p><a th:href="@{/posts/{slug}(slug=${post.slug()})}" th:text="|Back to “${post.title()}”|">Back to the post</a></p>
 		<h1>Your comment</h1>
-		<p class="notice" th:text="${message}">The comment is empty.</p>
+		<p class="notice" th:fragment="message" th:text="${message}">The comment is empty.</p>
 		<div th:replace="~{comments/fragments :: commentForm(${post}, ${body}, ${commentStarted}, null)}"></div>
 	</main>
 </body>

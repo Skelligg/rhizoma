@@ -201,8 +201,7 @@ button {
 	text-decoration: underline;
 }
 
-.owner-actions form,
-.forget {
+.owner-actions form {
 	display: inline;
 }
 

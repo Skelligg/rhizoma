@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,7 +46,8 @@ class CommentController {
 	@PostMapping("/posts/{slug}/comments")
 	String comment(@PathVariable String slug, @RequestParam(defaultValue = "") String body,
 			@RequestParam(required = false) String started, @RequestParam(defaultValue = "") String website,
-			HttpServletRequest request, HttpServletResponse response, Model model) {
+			@RequestHeader(name = "X-Requested-With", required = false) String inPlace, HttpServletRequest request,
+			HttpServletResponse response, Model model) {
 		PublishedPost post = posts.publishedBySlug(slug)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		if (!fromThisSite(request)) {
@@ -61,20 +63,22 @@ class CommentController {
 					return "redirect:/posts/" + slug;
 				}
 				case INVALID -> {
-					return problem(post, body, "Something went wrong with the form. Please send it again.", model);
+					return problem(post, body, "Something went wrong with the form. Please send it again.", inPlace,
+							response, model);
 				}
 				case FINE -> {
 				}
 			}
 			if (!limits.tryRecord(request.getRemoteAddr())) {
 				return problem(post, body,
-						"This address has sent several comments in a short time. Please try again later.", model);
+						"This address has sent several comments in a short time. Please try again later.", inPlace,
+						response, model);
 			}
 		}
 		Optional<String> token = owner ? Optional.empty() : CommenterCookie.token(request);
 		Outcome outcome = comments.comment(post.id(), token, body, owner);
 		return switch (outcome) {
-			case Outcome.Refused refused -> problem(post, body, refused.message(), model);
+			case Outcome.Refused refused -> problem(post, body, refused.message(), inPlace, response, model);
 			case Outcome.Saved saved -> {
 				if (saved.newToken() != null) {
 					CommenterCookie.set(saved.newToken(), request, response);
@@ -83,14 +87,6 @@ class CommentController {
 						: "redirect:/posts/" + slug + "#comment-" + saved.id();
 			}
 		};
-	}
-
-	/** Deletes this browser's commenter cookie. Its earlier comments stay, under the old name. */
-	@PostMapping("/comments/forget")
-	String forget(@RequestParam(name = "post", defaultValue = "") String slug, HttpServletRequest request,
-			HttpServletResponse response) {
-		CommenterCookie.clear(request, response);
-		return slug.matches("[a-z0-9-]{1,120}") ? "redirect:/posts/" + slug + "#comments" : "redirect:/";
 	}
 
 	@GetMapping("/write/comments")
@@ -112,11 +108,23 @@ class CommentController {
 		return back(back);
 	}
 
-	private String problem(PublishedPost post, String body, String message, Model model) {
+	/**
+	 * A refused comment. Without JavaScript the reader gets a page with the message and their text
+	 * in the form again. comments.js sends the form with the header {@code X-Requested-With}; it
+	 * then gets only the message, which it shows above the form, and a new form start in the
+	 * header {@code X-Comment-Started}, because a start that was refused once stays refused.
+	 */
+	private String problem(PublishedPost post, String body, String message, String inPlace,
+			HttpServletResponse response, Model model) {
+		String started = forms.started();
 		model.addAttribute("post", post);
 		model.addAttribute("body", body);
 		model.addAttribute("message", message);
-		model.addAttribute("commentStarted", forms.started());
+		model.addAttribute("commentStarted", started);
+		if (inPlace != null) {
+			response.setHeader("X-Comment-Started", started);
+			return "comments/problem :: message";
+		}
 		return "comments/problem";
 	}
 

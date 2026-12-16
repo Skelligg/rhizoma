@@ -43,7 +43,7 @@ class SecurityConfiguration {
 			// Readers' forms (comments, email sign-up) carry no CSRF token: a token would need a
 			// session, and so a cookie, for every reader. Those sections check where a form came
 			// from instead. Links in emails must also work without a session.
-			.csrf(csrf -> csrf.ignoringRequestMatchers("/posts/*/comments", "/comments/forget", "/subscribe",
+			.csrf(csrf -> csrf.ignoringRequestMatchers("/posts/*/comments", "/subscribe",
 					"/subscribe/confirm", "/unsubscribe"))
 			// Remembering the page an outsider tried to open would need a session for every such visit.
 			.requestCache(cache -> cache.disable())

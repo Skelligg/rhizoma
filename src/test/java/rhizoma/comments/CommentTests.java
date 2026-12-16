@@ -343,16 +343,55 @@ class CommentTests {
 		assertThat(count()).isZero();
 	}
 
-	// Forgetting
+	// The cookie
 
 	@Test
-	void forgetMeRemovesTheCookie() {
+	void formHasNoForgetMeButton() {
 		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 
-		MvcTestResult result = mvc.post().uri("/comments/forget").param("post", "on-seams").cookie(cookie).exchange();
+		assertThat(mvc.get().uri("/posts/on-seams").cookie(cookie)).bodyText()
+			.contains("You comment as")
+			.doesNotContain("Forget me", "/comments/forget");
+	}
 
-		assertThat(result).hasRedirectedUrl("/posts/on-seams#comments");
-		assertThat(result.getResponse().getCookie(CommenterCookie.NAME).getMaxAge()).isZero();
+	// Sending the form without leaving the page
+
+	@Test
+	void refusedCommentFromTheScriptAnswersWithOnlyTheMessage() {
+		assertThat(commentInPlace("Nice post!", forms.started(Instant.now().minusSeconds(60)))).hasStatusOk()
+			.bodyText()
+			.contains("Please write at least three words.")
+			.doesNotContain("<html", "<textarea", "<h1");
+		assertThat(count()).isZero();
+	}
+
+	@Test
+	void refusedCommentFromTheScriptCarriesAFreshFormStart() {
+		MvcTestResult result = commentInPlace("My careful words.", "12345.forged");
+
+		assertThat(result).hasStatusOk().bodyText().contains("send it again");
+		String fresh = result.getResponse().getHeader(FRESH_START);
+		assertThat(fresh).isNotBlank();
+		assertThat(forms.check(fresh)).isNotEqualTo(CommentForms.Check.INVALID);
+	}
+
+	@Test
+	void acceptedCommentFromTheScriptStillGoesBackToThePost() {
+		assertThat(commentInPlace("A comment of several words.", forms.started(Instant.now().minusSeconds(60))))
+			.hasStatus3xxRedirection()
+			.redirectedUrl()
+			.startsWith("/posts/on-seams");
+		assertThat(count()).isOne();
+	}
+
+	@Test
+	void postPageLoadsTheCommentScript() {
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("/js/comments.js");
+	}
+
+	@Test
+	void theCommentScriptIsServedFromThisSite() {
+		assertThat(mvc.get().uri("/js/comments.js")).hasStatusOk().bodyText().contains("fetch(");
 	}
 
 	// The owner and outsiders
@@ -425,6 +464,14 @@ class CommentTests {
 
 	private MvcTestResult comment(String address, Cookie cookie, String body) {
 		return post("/posts/on-seams/comments", address, cookie, body, forms.started(Instant.now().minusSeconds(60)), "");
+	}
+
+	/** The header comments.js reads to give the form a new start after a refusal. */
+	private static final String FRESH_START = "X-Comment-Started";
+
+	private MvcTestResult commentInPlace(String body, String started) {
+		return mvc.post().uri("/posts/on-seams/comments").param("body", body).param("started", started)
+			.param("website", "").header("X-Requested-With", "fetch").with(from("1.1.1.1")).exchange();
 	}
 
 	private MvcTestResult post(String uri, String address, Cookie cookie, String body, String started, String website) {
