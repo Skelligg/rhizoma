@@ -5,7 +5,7 @@
 <!--/* The comments and the form under a post. Uses: post, comments, commentStarted,
        commenterName, commentingAsOwner, commentHeld. */-->
 <section class="comments" id="comments" th:fragment="comments">
-	<h2 th:text="${comments.isEmpty() ? 'Comments' : (comments.size() == 1 ? '1 comment' : comments.size() + ' comments')}">Comments</h2>
+	<h2 th:unless="${comments.isEmpty()}" th:text="${comments.size() == 1 ? '1 comment' : comments.size() + ' comments'}">2 comments</h2>
 
 	<p th:if="${commentHeld}" class="notice">Thank you. Your comment contains a link, so it waits for approval before it appears.</p>
 
@@ -31,7 +31,11 @@
 		</li>
 	</ol>
 
-	<div th:replace="~{comments/fragments :: commentForm(${post}, '', ${commentStarted}, ${commenterName})}"></div>
+	<!--/* Closed until "Leave a comment" is pressed. A details element needs no JavaScript. */-->
+	<details class="leave-comment">
+		<summary>Leave a comment</summary>
+		<div th:replace="~{comments/fragments :: commentForm(${post}, '', ${commentStarted}, ${commenterName})}"></div>
+	</details>
 </section>
 
 <!--/* The comment form. Its action is set with th:attr, not th:action, so that no CSRF token,
@@ -49,8 +53,6 @@
 		<p><button type="submit">Send</button></p>
 	</form>
 	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}">linen heron</b>.</p>
-	<p class="meta">Commenting saves a cookie in this browser so you keep the same name.
-		Comments with links wait for approval.</p>
 	<form th:if="${name != null and name != 'rhizoma'}" method="post" th:attr="action=@{/comments/forget}" class="forget">
 		<input type="hidden" name="post" th:value="${post.slug()}">
 		<button type="submit">Forget me</button> <span class="meta">deletes the cookie; your earlier comments stay.</span>

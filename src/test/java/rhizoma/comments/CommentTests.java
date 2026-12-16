@@ -63,12 +63,20 @@ class CommentTests {
 	// Reading
 
 	@Test
-	void postPageHasACommentFormThatSaysACookieIsSaved() {
+	void commentFormOpensFromALeaveACommentButton() {
+		// A details element opens without JavaScript.
 		assertThat(mvc.get().uri("/posts/on-seams")).hasStatusOk()
 			.bodyText()
+			.contains("<summary>Leave a comment</summary>")
 			.contains("action=\"/posts/on-seams/comments\"")
 			.contains("name=\"body\"")
-			.contains("Commenting saves a cookie in this browser so you keep the same name.");
+			.doesNotContain("Commenting saves a cookie")
+			.doesNotContain("wait for approval");
+	}
+
+	@Test
+	void postWithoutCommentsShowsNoCommentsHeading() {
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().doesNotContain("<h2>Comments</h2>");
 	}
 
 	@Test

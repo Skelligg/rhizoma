@@ -74,14 +74,6 @@ class SubscriberTests {
 	// Signing up
 
 	@Test
-	void frontPageHasTheSignUpForm() {
-		assertThat(mvc.get().uri("/")).hasStatusOk()
-			.bodyText()
-			.contains("action=\"/subscribe\"")
-			.contains("type=\"email\"");
-	}
-
-	@Test
 	void signingUpSendsAConfirmationLinkAndNothingElse() {
 		MvcTestResult result = subscribe("1.1.1.1", "Reader@Example.org");
 

@@ -39,24 +39,6 @@ public class Posts {
 		return repository.findBySlugAndPublishedAtLessThanEqual(slug, clock.instant()).map(this::toPublished);
 	}
 
-	/** The post published just before this one. */
-	public Optional<PublishedPost> previous(PublishedPost post) {
-		return repository.findFirstByPublishedAtLessThanOrderByPublishedAtDesc(post.publishedAt()).map(this::toPublished);
-	}
-
-	/** The post published just after this one, if it is public yet. */
-	public Optional<PublishedPost> next(PublishedPost post) {
-		return repository
-			.findFirstByPublishedAtGreaterThanAndPublishedAtLessThanEqualOrderByPublishedAtAsc(post.publishedAt(),
-					clock.instant())
-			.map(this::toPublished);
-	}
-
-	/** The address name of any one published post, chosen at random. */
-	public Optional<String> randomSlug() {
-		return repository.findRandomPublishedSlug(clock.instant());
-	}
-
 	private PublishedPost toPublished(Post post) {
 		return new PublishedPost(post.id(), post.slug(), post.title(), markdown.toHtml(post.bodyMarkdown()), post.publishedAt());
 	}
