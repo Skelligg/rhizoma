@@ -132,3 +132,24 @@ button {
 .buttons button {
 	margin-right: 0.5em;
 }
+
+.images {
+	list-style: none;
+	padding: 0;
+}
+
+.images li {
+	display: flex;
+	gap: 1em;
+	margin-bottom: 1.5em;
+	align-items: flex-start;
+}
+
+.images img {
+	width: 8em;
+	height: auto;
+}
+
+.images code {
+	word-break: break-all;
+}

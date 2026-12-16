@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Images · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<p><a th:href="@{/write}">Desk</a></p>
+		<h1>Images</h1>
+		<p th:if="${message}" class="notice" th:text="${message}">Uploaded.</p>
+		<p th:if="${problem}" class="notice" th:text="${problem}">That file is not an image.</p>
+		<form method="post" enctype="multipart/form-data" th:action="@{/write/images}">
+			<p><label>Upload a JPEG, PNG or GIF<br><input type="file" name="file" accept="image/jpeg,image/png,image/gif" required></label></p>
+			<p><button type="submit">Upload</button></p>
+			<p class="meta">Images are made at most 2000 pixels on their longest side, and their metadata (such as where a photo was taken) is removed.</p>
+		</form>
+		<p th:if="${images.isEmpty()}">No images yet.</p>
+		<ul class="images" th:unless="${images.isEmpty()}">
+			<li th:each="image : ${images}">
+				<img th:src="@{/images/{name}(name=${image.fileName()})}" alt="" loading="lazy">
+				<div>
+					<code th:text="${image.markdown()}">![](/images/name.jpg)</code>
+					<p class="meta" th:text="|${image.originalName()}, ${image.width()} × ${image.height()}|">photo.jpg, 2000 × 1000</p>
+					<form method="post" th:action="@{/write/images/{name}/delete(name=${image.fileName()})}">
+						<button type="submit">Delete</button>
+					</form>
+				</div>
+			</li>
+		</ul>
+	</main>
+</body>
+</html>

@@ -34,6 +34,7 @@ The application is one program, divided into sections by feature. Each section i
 rhizoma
 ├── frontpage      the front page, which lists published posts
 ├── posts          storing posts, turning Markdown into safe HTML, the page of one post
+├── images         uploading images, resizing them and removing their metadata, serving them
 ├── owner          signing in with the one account, the owner's desk, who may do what
 └── ...            one package per feature, added as the build order reaches it
 ```
