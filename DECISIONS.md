@@ -292,6 +292,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - **Image storage.** Images live on the server's own disk and are served by Caddy. The code reaches them through one small interface, so a later move to object storage changes one piece.
 - **Backups.** Daily, automatic, encrypted before leaving the server, stored at a second independent provider. They cover the database and the image folder. Kept in generations (daily for a week, weekly for a month, monthly for a year). Restores are tested on the test server.
   - Stage 0 may go live with only the owner's posts and no backup.
+  - Stage 0 backup (decided 2026-12-18): once a day, the owner's Mac copies the database from the server and keeps each copy for 30 days, on its encrypted disk. Images are left out, because the posts' images are in the owner's Obsidian vault. The privacy page says so. This does not meet the stage 1 gate: it runs only when the Mac is on, and is not at a second provider. See `docs/backups.md`.
   - The daily backup must be running **before accounts open** (stage 1). This is a hard gate.
   - Generations and tested restores follow soon after.
   - Before the forum wave, one trusted person holds a sealed copy of the access and backup keys.
