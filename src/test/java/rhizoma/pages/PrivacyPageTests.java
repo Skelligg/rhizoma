@@ -92,6 +92,11 @@ class PrivacyPageTests {
 	}
 
 	@Test
+	void saysHowLongBackupsAreKept() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("Backups", "copied", "after 30 days");
+	}
+
+	@Test
 	void doesNotPromiseThatNoLogExists() {
 		assertThat(mvc.get().uri("/privacy")).bodyText().doesNotContain("keeps no log").contains("error log");
 	}
