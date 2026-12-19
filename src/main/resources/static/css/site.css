@@ -116,6 +116,14 @@ footer a {
 	margin-top: 0;
 }
 
+/*
+ * The article text is larger than the rest of the page, for long reading: 18px on a phone,
+ * growing to 20px on a wide screen. Home, the date and the comments keep the smaller size.
+ */
+.post-body {
+	font-size: clamp(18px, 16.5px + 0.35vw, 20px);
+}
+
 .post-body img {
 	max-width: 100%;
 	height: auto;
