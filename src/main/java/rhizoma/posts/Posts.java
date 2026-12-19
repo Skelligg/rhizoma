@@ -40,7 +40,9 @@ public class Posts {
 	}
 
 	private PublishedPost toPublished(Post post) {
-		return new PublishedPost(post.id(), post.slug(), post.title(), markdown.toHtml(post.bodyMarkdown()), post.publishedAt());
+		String body = post.bodyMarkdown();
+		return new PublishedPost(post.id(), post.slug(), post.title(), markdown.toHtml(body), post.publishedAt(),
+				markdown.summary(body), markdown.firstImage(body).orElse(null));
 	}
 
 }

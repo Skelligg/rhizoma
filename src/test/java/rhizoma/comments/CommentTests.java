@@ -239,6 +239,15 @@ class CommentTests {
 	}
 
 	@Test
+	void commentDateIsTheDayInBelgium() {
+		comment("1.1.1.1", null, "Great writing, thank you.");
+		// 23:30 UTC on 4 March is 00:30 on 5 March in Brussels.
+		jdbc.sql("update comment set created_at = '2026-03-04T23:30:00Z'").update();
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("5 March 2026").doesNotContain("4 March 2026");
+	}
+
+	@Test
 	void invisibleCharactersAreRemoved() {
 		comment("1.1.1.1", null, "Lovely\u200B seam\u2060 work\uFEFF here\u202E.");
 

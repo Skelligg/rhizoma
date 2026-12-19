@@ -1,6 +1,6 @@
 package rhizoma.posts;
 
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -24,8 +24,11 @@ import rhizoma.posts.PostEditor.Result;
 @RequestMapping("/write/posts")
 class WritingController {
 
+	/** Dates are the day in Belgium, where the site is run. */
+	private static final ZoneId BELGIUM = ZoneId.of("Europe/Brussels");
+
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
-		.withZone(ZoneOffset.UTC);
+		.withZone(BELGIUM);
 
 	/** A line in the owner's list of posts. */
 	record Row(long id, String title, String slug, String status, boolean draft) {
