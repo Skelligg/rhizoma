@@ -8,6 +8,9 @@
 }
 
 html {
+	/* An iPhone turned sideways would otherwise enlarge the text on its own. */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	background: #fff;
 	color: var(--text);
 }
@@ -385,10 +388,20 @@ button {
 		bottom: 0.75em;
 	}
 
+	/* Nearly the width of the screen, with text at full size. */
 	.email-box {
 		left: 50%;
-		width: min(17em, calc(100vw - 2em));
-		padding: 0.75em 0.9em;
-		font-size: 0.85em;
+		width: calc(100vw - 2em);
+		padding: 1.25em 1.25em 1em;
 	}
+
+	.email-box .signup button {
+		padding: 0.4em 1.4em;
+	}
+}
+
+/* An iPhone zooms the page into any field whose text is smaller than 16px. */
+input,
+textarea {
+	font-size: max(16px, 1em);
 }
