@@ -1,6 +1,6 @@
 package rhizoma.comments;
 
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -49,8 +49,11 @@ class CommentService {
 	/** Anything that looks like a web address. Most spam exists to post one. */
 	private static final Pattern LINK = Pattern.compile("(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|store|app|link|click|eu|de|uk)\\b)");
 
+	/** Dates are the day in Belgium, where the site is run. */
+	private static final ZoneId BELGIUM = ZoneId.of("Europe/Brussels");
+
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
-		.withZone(ZoneOffset.UTC);
+		.withZone(BELGIUM);
 
 	/** A comment as a page shows it. */
 	record Shown(long id, String name, String colour, boolean byOwner, String body, String date, boolean held,
