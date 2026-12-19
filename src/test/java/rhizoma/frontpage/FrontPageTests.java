@@ -99,6 +99,21 @@ class FrontPageTests {
 		assertThat(mvc.get().uri("/")).hasStatusOk().doesNotContainHeader("Set-Cookie");
 	}
 
+	/**
+	 * The front page names the site where other pages have "Home": the same quiet link, in the same
+	 * place, leading to the front page itself.
+	 */
+	@Test
+	void namesTheSiteWhereOtherPagesSayHome() {
+		assertThat(body("/")).contains("<a class=\"home-link\" href=\"/\">rhizoma</a>").doesNotContain(">Home</a>");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerSeesTheSiteNameOnTheFrontPage() {
+		assertThat(body("/")).contains("<a class=\"home-link\" href=\"/\">rhizoma</a>");
+	}
+
 	@Test
 	@WithMockUser(username = "owner", roles = "OWNER")
 	void ownerCanReadTheFrontPage() {

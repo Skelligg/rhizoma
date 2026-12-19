@@ -108,7 +108,6 @@ class PrivacyPageTests {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<a class=\"home-link\" href=\"/\">Home</a>");
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.contains("<a class=\"home-link\" href=\"/\">Home</a>");
-		assertThat(mvc.get().uri("/")).bodyText().doesNotContain("home-link");
 	}
 
 	@Test

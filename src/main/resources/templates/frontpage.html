@@ -9,6 +9,8 @@
 </head>
 <body>
 	<nav th:replace="~{owner/bar :: bar(null)}"></nav>
+	<!--/* Where other pages have "Home", the front page names the site. */-->
+	<a class="home-link" th:href="@{/}">rhizoma</a>
 	<main>
 		<p th:if="${posts.isEmpty()}">Nothing published yet.</p>
 		<!--/* Only the titles, newest first. */-->
