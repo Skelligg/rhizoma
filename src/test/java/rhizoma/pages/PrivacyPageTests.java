@@ -115,4 +115,12 @@ class PrivacyPageTests {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<h2>Email</h2>").contains("confirm");
 	}
 
+	@Test
+	void describesItselfForLinkPreviews() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("<meta name=\"description\" content=\"")
+			.contains("<meta property=\"og:title\" content=\"Privacy\">")
+			.contains("<meta property=\"og:url\" content=\"https://rhizoma.test/privacy\">");
+	}
+
 }

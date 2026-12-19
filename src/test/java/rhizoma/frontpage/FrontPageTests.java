@@ -122,6 +122,16 @@ class FrontPageTests {
 		assertThat(mvc.get().uri("/")).hasStatusOk().bodyText().contains("The newer post");
 	}
 
+	@Test
+	void describesTheSiteForLinkPreviews() {
+		assertThat(body("/")).contains("<meta name=\"description\" content=\"")
+			.contains("<meta property=\"og:title\" content=\"rhizoma\">")
+			.contains("<meta property=\"og:type\" content=\"website\">")
+			.contains("<meta property=\"og:url\" content=\"https://rhizoma.test/\">")
+			.contains("<meta property=\"og:site_name\" content=\"rhizoma\">")
+			.doesNotContain("og:image");
+	}
+
 	private String body(String uri) {
 		var result = mvc.get().uri(uri).exchange();
 		assertThat(result).hasStatusOk();

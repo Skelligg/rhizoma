@@ -8,9 +8,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.HardLineBreak;
 import org.commonmark.node.Image;
 import org.commonmark.node.Link;
 import org.commonmark.node.Node;
+import org.commonmark.node.Paragraph;
+import org.commonmark.node.SoftLineBreak;
 import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.NodeRenderer;
@@ -40,8 +45,66 @@ class Markdown {
 		.nodeRendererFactory(LinkRenderer::new)
 		.build();
 
+	/** The longest summary, in characters, before it is cut at a word. */
+	private static final int SUMMARY_LENGTH = 200;
+
 	String toHtml(String markdown) {
 		return renderer.render(parser.parse(markdown));
+	}
+
+	/**
+	 * The opening words of the post as plain text, for link previews: the text of its paragraphs,
+	 * leaving out headings, pictures and videos, cut at a word after about 200 characters.
+	 */
+	String summary(String markdown) {
+		StringBuilder text = new StringBuilder();
+		parser.parse(markdown).accept(new AbstractVisitor() {
+			@Override
+			public void visit(Paragraph paragraph) {
+				if (text.length() <= SUMMARY_LENGTH) {
+					text.append(' ');
+					plainText(paragraph, text);
+				}
+			}
+		});
+		String summary = text.toString().replaceAll("\\s+", " ").strip();
+		if (summary.length() <= SUMMARY_LENGTH) {
+			return summary;
+		}
+		int cut = summary.lastIndexOf(' ', SUMMARY_LENGTH);
+		return summary.substring(0, cut > 0 ? cut : SUMMARY_LENGTH).strip() + "…";
+	}
+
+	/** The address of the post's first picture that is on this site, for link previews. */
+	Optional<String> firstImage(String markdown) {
+		String[] found = { null };
+		parser.parse(markdown).accept(new AbstractVisitor() {
+			@Override
+			public void visit(Image image) {
+				String src = image.getDestination();
+				if (found[0] == null && outsideHost(src).isEmpty() && (src.startsWith("/") || src.startsWith("http"))) {
+					found[0] = src;
+				}
+			}
+		});
+		return Optional.ofNullable(found[0]);
+	}
+
+	private static void plainText(Node node, StringBuilder text) {
+		for (Node child = node.getFirstChild(); child != null; child = child.getNext()) {
+			if (child instanceof Text t) {
+				text.append(t.getLiteral());
+			}
+			else if (child instanceof Code code) {
+				text.append(code.getLiteral());
+			}
+			else if (child instanceof SoftLineBreak || child instanceof HardLineBreak) {
+				text.append(' ');
+			}
+			else if (!(child instanceof Image)) {
+				plainText(child, text);
+			}
+		}
 	}
 
 	/** The host of an address on another site, or empty for this site and for relative addresses. */

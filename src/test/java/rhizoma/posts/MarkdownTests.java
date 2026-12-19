@@ -119,4 +119,34 @@ class MarkdownTests {
 		assertThat(markdown.toHtml("https://example.org/page")).doesNotContain("data-video").doesNotContain("<figure");
 	}
 
+	@Test
+	void summaryIsThePlainTextOfTheOpeningParagraphs() {
+		assertThat(markdown.summary("# A heading\n\nA seam is a **decision**,\nnot an accident.\n\n![A coat](/images/coat.jpg)\n\nSee [the archive](https://example.org/a)."))
+			.isEqualTo("A seam is a decision, not an accident. See the archive.");
+	}
+
+	@Test
+	void longSummaryIsCutAtAWordAndEndsWithAnEllipsis() {
+		String summary = markdown.summary("word ".repeat(100));
+
+		assertThat(summary).endsWith("word…").hasSizeLessThanOrEqualTo(201);
+	}
+
+	@Test
+	void summaryLeavesOutAVideo() {
+		assertThat(markdown.summary("https://www.youtube.com/watch?v=dQw4w9WgXcQ\n\nAfter the video."))
+			.isEqualTo("After the video.");
+	}
+
+	@Test
+	void firstImageIsTheFirstPictureFromThisSite() {
+		assertThat(markdown.firstImage("Text.\n\n![Out](https://example.org/a.jpg)\n\n![A coat](/images/coat.jpg)\n\n![B](/images/b.jpg)"))
+			.contains("/images/coat.jpg");
+	}
+
+	@Test
+	void postWithoutAPictureFromThisSiteHasNoFirstImage() {
+		assertThat(markdown.firstImage("![Out](https://example.org/a.jpg) and text")).isEmpty();
+	}
+
 }
