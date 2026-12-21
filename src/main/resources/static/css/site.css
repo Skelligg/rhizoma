@@ -355,6 +355,11 @@ button {
 	color: var(--quiet);
 }
 
+/* "About", beside the site's name on the front page. */
+.home-link + .home-link {
+	margin-left: 0.75em;
+}
+
 /* The small link to the privacy page, inside the opened comment form. */
 .privacy-link {
 	font-size: 0.75em;
