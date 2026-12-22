@@ -69,25 +69,33 @@ class CommentController {
 				case FINE -> {
 				}
 			}
-			if (!limits.allows(request.getRemoteAddr())) {
+			if (!limits.tryRecord(request.getRemoteAddr())) {
 				return problem(post, body,
 						"This address has sent several comments in a short time. Please try again later.", inPlace,
 						response, model);
 			}
 		}
 		Optional<String> token = owner ? Optional.empty() : CommenterCookie.token(request);
-		Outcome outcome = comments.comment(post.id(), token, body, owner);
+		boolean saved = false;
+		Outcome outcome;
+		try {
+			outcome = comments.comment(post.id(), token, body, owner);
+			saved = outcome instanceof Outcome.Saved;
+		}
+		finally {
+			// Only comments that were saved count against the limit.
+			if (!owner && !saved) {
+				limits.giveBack(request.getRemoteAddr());
+			}
+		}
 		return switch (outcome) {
 			case Outcome.Refused refused -> problem(post, body, refused.message(), inPlace, response, model);
-			case Outcome.Saved saved -> {
-				if (!owner) {
-					limits.record(request.getRemoteAddr());
+			case Outcome.Saved comment -> {
+				if (comment.newToken() != null) {
+					CommenterCookie.set(comment.newToken(), request, response);
 				}
-				if (saved.newToken() != null) {
-					CommenterCookie.set(saved.newToken(), request, response);
-				}
-				yield saved.held() ? "redirect:/posts/" + slug + "?held=1#comments"
-						: "redirect:/posts/" + slug + "#comment-" + saved.id();
+				yield comment.held() ? "redirect:/posts/" + slug + "?held=1#comments"
+						: "redirect:/posts/" + slug + "#comment-" + comment.id();
 			}
 		};
 	}
@@ -115,11 +123,12 @@ class CommentController {
 	 * A refused comment. Without JavaScript the reader gets a page with the message and their text
 	 * in the form again. comments.js sends the form with the header {@code X-Requested-With}; it
 	 * then gets only the message, which it shows above the form, and a new form start in the
-	 * header {@code X-Comment-Started}, because a start that was refused once stays refused.
+	 * header {@code X-Comment-Started}, because a start that was refused once stays refused. The
+	 * new start may be sent at once: correcting a word can take less time than the bot check asks.
 	 */
 	private String problem(PublishedPost post, String body, String message, String inPlace,
 			HttpServletResponse response, Model model) {
-		String started = forms.started();
+		String started = forms.startedLongEnoughAgo();
 		model.addAttribute("post", post);
 		model.addAttribute("body", body);
 		model.addAttribute("message", message);

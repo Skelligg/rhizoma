@@ -6,12 +6,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 
 import jakarta.servlet.http.Cookie;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -178,6 +182,24 @@ class CommentTests {
 		comment("1.1.1.2", null, "Visit example.com today");
 
 		assertThat(jdbc.sql("select count(*) from comment where held").query(Long.class).single()).isEqualTo(2);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "Best cheap bags t.me/bagdeals", "See bit.ly/abc for bags", "Look at mode.be today",
+			"Look at bags.fashion today", "Look at SHOP.EXAMPLE/bags today", "Look at EXAMPLE.COM today" })
+	void shortAndUnusualAddressesAlsoCountAsLinks(String body) {
+		comment("1.1.1.1", null, body);
+
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isTrue();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "A lovely seam.It holds well.", "Wool, silk, etc. and/or linen.",
+			"About 2.5cm wide, i.e. narrow.", "Made in the U.S.A. in 1998..." })
+	void ordinaryWritingIsNotTakenForALink(String body) {
+		comment("1.1.1.1", null, body);
+
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isFalse();
 	}
 
 	@Test
@@ -354,6 +376,39 @@ class CommentTests {
 			.contains("One more comment.");
 		assertThat(count()).isEqualTo(3);
 		assertThat(comment("2.2.2.3", null, "From somewhere else.")).hasStatus3xxRedirection();
+	}
+
+	@Test
+	void commentsSentAtTheSameMomentCannotPassTheLimit() throws Exception {
+		var start = new CountDownLatch(1);
+		try (var threads = Executors.newFixedThreadPool(20)) {
+			for (int i = 0; i < 20; i++) {
+				String body = "Parallel comment number " + i;
+				threads.submit(() -> {
+					start.await();
+					return comment("5.5.5.5", null, body);
+				});
+			}
+			start.countDown();
+		}
+
+		assertThat(count()).isEqualTo(3);
+	}
+
+	@Test
+	void correctedCommentCanBeSentAtOnceAfterARefusal() {
+		MvcTestResult refused = commentInPlace("Nice post!", forms.started(Instant.now().minusSeconds(60)));
+		commentInPlace("Nice post, thank you!", refused.getResponse().getHeader(FRESH_START));
+
+		assertThat(count()).isOne();
+	}
+
+	@Test
+	void commentFromAnOldFormCanBeSentAgainAtOnce() {
+		MvcTestResult refused = commentInPlace("My careful words.", forms.started(Instant.now().minus(2, ChronoUnit.DAYS)));
+		commentInPlace("My careful words.", refused.getResponse().getHeader(FRESH_START));
+
+		assertThat(count()).isOne();
 	}
 
 	@Test

@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.stereotype.Component;
@@ -30,28 +31,35 @@ class CommentLimits {
 		this.clock = clock;
 	}
 
-	/** Whether the address may send another comment now. Counts nothing. */
-	boolean allows(String address) {
-		Deque<Instant> times = sent.get(address);
-		if (times == null) {
-			return true;
-		}
-		synchronized (times) {
-			dropOld(times);
-			return times.size() < properties.perAddress();
-		}
-	}
-
-	/** Counts a comment that was saved. Refused comments are not counted. */
-	void record(String address) {
+	/**
+	 * Counts a comment, unless the address has used up its number. Checking and counting are one
+	 * step, so comments sent at the same moment cannot all pass.
+	 *
+	 * @return whether the address may send the comment
+	 */
+	boolean tryRecord(String address) {
 		if (calls.incrementAndGet() % 200 == 0) {
 			tidy();
 		}
-		Deque<Instant> times = sent.computeIfAbsent(address, a -> new ArrayDeque<>());
-		synchronized (times) {
+		var allowed = new AtomicBoolean();
+		sent.compute(address, (a, known) -> {
+			Deque<Instant> times = known == null ? new ArrayDeque<>() : known;
 			dropOld(times);
-			times.addLast(clock.instant());
-		}
+			if (times.size() < properties.perAddress()) {
+				times.addLast(clock.instant());
+				allowed.set(true);
+			}
+			return times;
+		});
+		return allowed.get();
+	}
+
+	/** Takes back one count, for a comment that was refused after all. */
+	void giveBack(String address) {
+		sent.computeIfPresent(address, (a, times) -> {
+			times.pollLast();
+			return times.isEmpty() ? null : times;
+		});
 	}
 
 	private void dropOld(Deque<Instant> times) {
@@ -62,13 +70,13 @@ class CommentLimits {
 	}
 
 	/** Drops addresses whose window has passed. Runs every so often, so the map stays small. */
-	void tidy() {
-		Instant cutoff = clock.instant().minus(properties.window());
-		sent.entrySet().removeIf(entry -> {
-			synchronized (entry.getValue()) {
-				return entry.getValue().isEmpty() || entry.getValue().peekLast().isBefore(cutoff);
-			}
-		});
+	private void tidy() {
+		for (String address : sent.keySet()) {
+			sent.computeIfPresent(address, (a, times) -> {
+				dropOld(times);
+				return times.isEmpty() ? null : times;
+			});
+		}
 	}
 
 	void forgetAll() {

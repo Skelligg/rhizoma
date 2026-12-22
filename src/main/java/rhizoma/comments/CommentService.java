@@ -46,8 +46,20 @@ class CommentService {
 	/** The name the owner's comments appear under. */
 	static final String OWNER_NAME = OwnerView.HANDLE;
 
-	/** Anything that looks like a web address. Most spam exists to post one. */
-	private static final Pattern LINK = Pattern.compile("(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|store|app|link|click|eu|de|uk)\\b)");
+	/**
+	 * Anything that looks like a web address. Most spam exists to post one. In order: an address
+	 * that starts with http or www; any name with a dot that is followed by a path; a name with one
+	 * of the most common endings; and, in small letters only, a name with another common ending or
+	 * any two-letter one (a country's, such as .be). Small letters only, so that a missing space
+	 * between two sentences ("a seam.It holds") does not count.
+	 */
+	private static final Pattern LINK = Pattern.compile("(?i:https?://|www\\.)"
+			+ "|(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]++\\.(?:\\p{L}{2,}/\\S"
+			+ "|(?i:com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|store|app|link|click|eu|de|uk)\\b"
+			+ "|(?:edu|gov|name|mobi|pro|dev|club|vip|live|life|world|today|space|website|page|blog|news|art|studio"
+			+ "|design|fashion|style|boutique|clothing|shoes|sale|deals|market|agency|digital|media|social|network"
+			+ "|community|group|team|cloud|host|tech|work|fun|icu|buzz|bid|win|loan|casino|bet|porn|sex|adult|asia"
+			+ "|africa|paris|london|brussels|gent|vlaanderen|amsterdam|berlin|nyc|tokyo|[a-z]{2})\\b)");
 
 	/** Dates are the day in Belgium, where the site is run. */
 	private static final ZoneId BELGIUM = ZoneId.of("Europe/Brussels");
