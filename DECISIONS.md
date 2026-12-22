@@ -307,7 +307,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - **Test-driven.** For each feature the test is written first, then the code to pass it.
 - **Real database in tests.** Tests run against a real PostgreSQL in a container (Testcontainers).
 - **Access rule tests, complete.** For every page and action there are tests for three visitors (outsider, member, moderator), and each must see exactly what the "What is public" map says. A new page without such tests fails the automatic check.
-- **Small pull requests.** One feature or fix each, with a description of what and why, each reviewed and approved by the owner. A big change is a feature branch that collects small pull requests and then merges as a whole. Each wave of the build order is one such branch.
+- **Small pull requests.** One feature or fix each, with a description of what and why. Agents review and merge them once the tests pass (decided 2026-12-22, replacing approval of each one by the owner). GitHub refuses a merge into `main` without passing tests. A big change is a feature branch that collects small pull requests and then merges as a whole. Each wave of the build order is one such branch.
 - **Nothing reaches the server without the owner's approval.**
 - **Automatic dependency alerts** for security fixes in libraries.
 - **A short record of architecture decisions** in the repository, drawn from this file.
@@ -323,7 +323,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - Email delivery: free tier at this volume.
 - Test server: Azure credit until it ends.
 
-**Timeline.** No fixed deadlines. The owner works on this part-time, and the bottleneck is review time. Rough guesses: stage 0 in two to four weeks of part-time work, including the one-time setup; stage 1 in one to three months after that. The owner expects both to be ready sooner.
+**Timeline.** No fixed deadlines. The owner works on this part-time, and the bottleneck is the owner's time. Rough guesses: stage 0 in two to four weeks of part-time work, including the one-time setup; stage 1 in one to three months after that. The owner expects both to be ready sooner.
 
 **First steps, in order:**
 
