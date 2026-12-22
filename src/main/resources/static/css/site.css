@@ -8,6 +8,9 @@
 }
 
 html {
+	/* An iPhone turned sideways would otherwise enlarge the text on its own. */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	background: #fff;
 	color: var(--text);
 }
@@ -69,16 +72,56 @@ footer a {
 	max-width: max(36em, calc(50vw - 1.25em));
 }
 
+/* A post's title is the same size and weight as its link on the front page. */
 .post h1 {
-	font-size: clamp(1.35em, 1.1em + 1vw, 1.6em);
-	line-height: 1.25;
+	font-size: clamp(21px, 16px + 2.5vw, 30px);
+	font-weight: normal;
+	line-height: 1.2;
 	margin: 0 0 0.3em;
+}
+
+/* Headings inside a post: a little larger than the text, always smaller than the title. */
+.post-body h1 {
+	font-size: 1.3em;
+}
+
+.post h2,
+.comments h2 {
+	font-size: 1.2em;
+}
+
+.post h3 {
+	font-size: 1.05em;
+}
+
+.post h4,
+.post h5,
+.post h6 {
+	font-size: 1em;
+}
+
+.post-body h1,
+.post h2,
+.post h3,
+.post h4,
+.post h5,
+.post h6 {
+	line-height: 1.3;
+	margin: 1.5em 0 0.5em;
 }
 
 .meta {
 	color: var(--quiet);
 	font-size: 0.9em;
 	margin-top: 0;
+}
+
+/*
+ * The article text is larger than the rest of the page, for long reading: 18px on a phone,
+ * growing to 20px on a wide screen. Home, the date and the comments keep the smaller size.
+ */
+.post-body {
+	font-size: clamp(18px, 16.5px + 0.35vw, 20px);
 }
 
 .post-body img {
@@ -312,6 +355,11 @@ button {
 	color: var(--quiet);
 }
 
+/* "About", beside the site's name on the front page. */
+.home-link + .home-link {
+	margin-left: 0.75em;
+}
+
 /* The small link to the privacy page, inside the opened comment form. */
 .privacy-link {
 	font-size: 0.75em;
@@ -385,10 +433,20 @@ button {
 		bottom: 0.75em;
 	}
 
+	/* Nearly the width of the screen, with text at full size. */
 	.email-box {
 		left: 50%;
-		width: min(17em, calc(100vw - 2em));
-		padding: 0.75em 0.9em;
-		font-size: 0.85em;
+		width: calc(100vw - 2em);
+		padding: 1.25em 1.25em 1em;
 	}
+
+	.email-box .signup button {
+		padding: 0.4em 1.4em;
+	}
+}
+
+/* An iPhone zooms the page into any field whose text is smaller than 16px. */
+input,
+textarea {
+	font-size: max(16px, 1em);
 }

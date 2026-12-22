@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>About · rhizoma</title>
+	<th:block th:replace="~{pages/preview :: tags('About', 'Writing on fashion as a creative act.', '/about', 'website', null)}"></th:block>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<link rel="alternate" type="application/rss+xml" title="rhizoma" th:href="@{/feed.xml}">
+</head>
+<body>
+	<nav th:replace="~{owner/bar :: bar(null)}"></nav>
+	<a class="home-link" th:href="@{/}">Home</a>
+	<main>
+		<article class="post">
+			<h1>About</h1>
+			<div class="post-body">
+				<p>just a fashion blog for now 😏</p>
+				<p>fashion forum later 😎</p>
+				<p>fashion letterboxd one day 🤯</p>
+			</div>
+		</article>
+	</main>
+	<details th:replace="~{subscribers/fragments :: emailBox}"></details>
+</body>
+</html>
