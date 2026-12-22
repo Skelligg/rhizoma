@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* The comments and the form under a post. Uses: post, comments, commentStarted,
+       commenterName, commenterColour, commentingAsOwner, commentHeld. */-->
+<section class="comments" id="comments" th:fragment="comments">
+	<h2 th:unless="${comments.isEmpty()}" th:text="${comments.size() == 1 ? '1 comment' : comments.size() + ' comments'}">2 comments</h2>
+
+	<p th:if="${commentHeld}" class="notice">Thank you. Your comment contains a link, so it waits for approval before it appears.</p>
+
+	<ol class="comment-list" th:unless="${comments.isEmpty()}">
+		<li th:each="comment : ${comments}" th:id="|comment-${comment.id()}|" th:classappend="${comment.held()} ? 'held'">
+			<p class="meta">
+				<b th:text="${comment.name()}" th:classappend="${comment.byOwner()} ? 'by-owner'"
+					th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</b>,
+				<span th:text="${comment.date()}">5 March 2026</span>
+				<span th:if="${comment.held()}">· waiting for approval</span>
+			</p>
+			<!--/* Shown as plain text: th:text escapes everything. Line breaks are kept by the style. */-->
+			<p class="comment-body" th:text="${comment.body()}">The comment.</p>
+			<div th:if="${commentingAsOwner}" class="owner-actions">
+				<form th:if="${comment.held()}" method="post" th:action="@{/write/comments/{id}/approve(id=${comment.id()})}">
+					<input type="hidden" name="back" th:value="${post.slug()}">
+					<button type="submit">Approve</button>
+				</form>
+				<form method="post" th:action="@{/write/comments/{id}/delete(id=${comment.id()})}">
+					<input type="hidden" name="back" th:value="${post.slug()}">
+					<button type="submit">Delete</button>
+				</form>
+			</div>
+		</li>
+	</ol>
+
+	<!--/* Closed until "Leave a comment" is pressed. A details element needs no JavaScript. */-->
+	<details class="leave-comment">
+		<summary>Leave a comment</summary>
+		<div th:replace="~{comments/fragments :: commentForm(${post}, '', ${commentStarted}, ${commenterName})}"></div>
+		<p class="privacy-link"><a th:href="@{/privacy}">Privacy</a></p>
+		<!--/* Shows a refused comment's message above the form without leaving the page.
+		       Without it the message opens as a page with the text kept. */-->
+		<script th:src="@{/js/comments.js}" defer></script>
+	</details>
+</section>
+
+<!--/* The comment form. Its action is set with th:attr, not th:action, so that no CSRF token,
+       and therefore no session cookie, is added for readers. The comments section checks
+       where the form was sent from instead. */-->
+<div th:fragment="commentForm(post, body, started, name)" class="comment-form">
+	<form method="post" th:attr="action=@{/posts/{slug}/comments(slug=${post.slug()})}">
+		<p><label for="comment-body">Your comment</label><br>
+			<textarea id="comment-body" name="body" rows="6" maxlength="5000" required th:text="${body}"></textarea></p>
+		<input type="hidden" name="started" th:value="${started}">
+		<!--/* People never see this field. Bots fill it in, and their comment is dropped. */-->
+		<div class="hp" aria-hidden="true">
+			<label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label>
+		</div>
+		<p><button type="submit">Send</button></p>
+	</form>
+	<p class="meta" th:if="${name != null}">You comment as <b th:text="${name}"
+		th:style="${commenterColour != null} ? |color: ${commenterColour}|">zvarok pselyx</b>.</p>
+</div>
+
+<!--/* A comment on the owner's comments desk. */-->
+	<li th:fragment="row(comment, waiting)">
+	<p class="meta">
+		<b th:text="${comment.name()}" th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</b>, <span th:text="${comment.date()}">5 March 2026</span>,
+		on <a th:href="@{/posts/{slug}(slug=${comment.postSlug()})}" th:text="${comment.postTitle()}">On seams</a>
+	</p>
+	<p class="comment-body" th:text="${comment.body()}">The comment.</p>
+	<div class="owner-actions">
+		<form th:if="${waiting}" method="post" th:action="@{/write/comments/{id}/approve(id=${comment.id()})}">
+			<button type="submit">Approve</button>
+		</form>
+		<form method="post" th:action="@{/write/comments/{id}/delete(id=${comment.id()})}">
+			<button type="submit">Delete</button>
+		</form>
+	</div>
+</li>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 # rhizoma
 
-An independent, open source community site for fashion as a creative act. One owner oversees the build; Claude Code writes most of the code and the owner reviews every change.
+An independent, open source community site for fashion as a creative act. One owner oversees the build; Claude Code writes, reviews and merges most of the code.
 
 Read these before planning any work:
 
@@ -31,7 +31,9 @@ Java 25, Spring Boot 4, Thymeleaf, PostgreSQL, Flyway, Spring Modulith, Gradle. 
 
 - Small pull requests: one feature or fix each, with a description of what changed and why.
 - A larger change is a feature branch that collects small pull requests and then merges into `main` as a whole.
-- The owner approves every pull request. Do not merge, and do not deploy. A release to the server is the owner's manual step.
+- Claude Code reviews each pull request and merges it once its tests pass. GitHub refuses a merge into `main` without passing tests; never work around that.
+- Product decisions stay with the owner. Ask before changing one, and record the answer in `DECISIONS.md`.
+- Do not deploy. A release to the server is the owner's manual step.
 - Commit and push only when the owner asks.
 
 ## Commands

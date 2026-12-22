@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|${post.title()} · rhizoma|">Title · rhizoma</title>
+	<th:block th:replace="~{pages/preview :: tags(${post.title()}, ${post.summary()}, |/posts/${post.slug()}|, 'article', ${post.image()})}"></th:block>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<link rel="alternate" type="application/rss+xml" title="rhizoma" th:href="@{/feed.xml}">
+	<script th:src="@{/js/video.js}" defer></script>
+</head>
+<body>
+	<nav th:replace="~{owner/bar :: bar(${post.id()})}"></nav>
+	<a class="home-link" th:href="@{/}">Home</a>
+	<main class="post-page">
+		<article class="post">
+			<h1 th:text="${post.title()}">Title</h1>
+			<p class="meta"><span th:text="${ownerHandle}">fl4</span> · <time th:datetime="${post.isoDate()}" th:text="${post.displayDate()}">1 January 2026</time></p>
+			<!--/* bodyHtml is produced by Markdown.toHtml, which escapes any HTML the author wrote. */-->
+			<div class="post-body" th:utext="${post.bodyHtml()}">Body</div>
+		</article>
+
+		<section th:replace="~{comments/fragments :: comments}"></section>
+	</main>
+	<details th:replace="~{subscribers/fragments :: emailBox}"></details>
+</body>
+</html>

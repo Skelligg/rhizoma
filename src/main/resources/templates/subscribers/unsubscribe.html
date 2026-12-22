@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{subscribers/fragments :: page('Stop the emails', ~{::section})}">
+<body>
+<section>
+	<p>Stop, and your address is deleted from the site.</p>
+	<form method="post" th:attr="action=@{/unsubscribe}">
+		<input type="hidden" name="token" th:value="${token}">
+		<p><button type="submit">Stop the emails</button></p>
+	</form>
+</section>
+</body>
+</html>

@@ -32,7 +32,15 @@ The application is one program, divided into sections by feature. Each section i
 
 ```
 rhizoma
-├── frontpage      the front page
+├── frontpage      the front page, which lists published posts
+├── posts          storing posts, turning Markdown into safe HTML, the page of one post
+├── comments       anonymous comments, the names commenters are given, bot checks, approval
+├── images         uploading images, resizing them and removing their metadata, serving them
+├── subscribers    email for new posts: sign-up, confirmation, stopping, the outbox of emails
+├── owner          signing in with the one account, the owner's desk, who may do what
+├── feed           the RSS feed
+├── pagecache      keeping reader pages in memory for a short time
+├── pages          fixed pages about the site, such as the privacy and about pages
 └── ...            one package per feature, added as the build order reaches it
 ```
 

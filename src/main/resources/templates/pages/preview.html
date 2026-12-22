@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* What apps show when someone shares a link to the page: in messages, chats and search
+       results. path is the page's address from the site's root, such as /posts/on-seams.
+       image is a picture's address on this site, or null. Uses: site. */-->
+<th:block th:fragment="tags(title, description, path, type, image)">
+	<meta name="description" th:content="${description}">
+	<meta property="og:title" th:content="${title}">
+	<meta property="og:description" th:content="${description}">
+	<meta property="og:type" th:content="${type}">
+	<meta property="og:url" th:content="${site + path}">
+	<meta property="og:site_name" content="rhizoma">
+	<meta th:if="${image != null}" property="og:image" th:content="${image.startsWith('/') ? site + image : image}">
+</th:block>
+
+</body>
+</html>

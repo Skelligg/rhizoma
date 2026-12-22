@@ -31,3 +31,6 @@ PROJECT_VISION.md
 
 # Operating system
 .DS_Store
+
+# Images uploaded while running the site locally
+/data/

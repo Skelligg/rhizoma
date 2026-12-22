@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title th:text="|Your comment · ${post.title()} · rhizoma|">Your comment · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="comments">
+		<p><a th:href="@{/posts/{slug}(slug=${post.slug()})}" th:text="|Back to “${post.title()}”|">Back to the post</a></p>
+		<h1>Your comment</h1>
+		<p class="notice" th:fragment="message" th:text="${message}">The comment is empty.</p>
+		<div th:replace="~{comments/fragments :: commentForm(${post}, ${body}, ${commentStarted}, null)}"></div>
+	</main>
+</body>
+</html>
