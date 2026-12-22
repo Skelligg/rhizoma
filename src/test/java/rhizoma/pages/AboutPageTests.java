@@ -51,6 +51,12 @@ class AboutPageTests {
 	}
 
 	@Test
+	void invitesReadersToWriteToTheOwner() {
+		assertThat(mvc.get().uri("/about")).bodyText()
+			.contains("Interested in contributing? Send me a mail: <a href=\"mailto:privacy@rhizoma.test\">privacy@rhizoma.test</a>");
+	}
+
+	@Test
 	void linksHomeAndOffersEmailSignUp() {
 		assertThat(mvc.get().uri("/about")).bodyText()
 			.contains("<a class=\"home-link\" href=\"/\">Home</a>")
