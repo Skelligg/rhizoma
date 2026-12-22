@@ -287,7 +287,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - **Language and framework.** Java with Spring Boot, on the current long-term support Java release. Thymeleaf templates. htmx, served from the project's own server, for small interactions. Chosen because Java and Spring are what the owner reads most fluently, and the owner's job is to judge and debug the code Claude Code writes. Known costs against Django: no built-in admin site, account flows built by hand, more code, more memory. Every access rule in Spring Security gets tests.
 - **Database.** PostgreSQL, accessed through Spring Data JPA. Database changes are versioned scripts run by Flyway.
 - **No extra services.** The whole site is two programs: the application and the database. PostgreSQL's built-in text search covers search. Sessions are stored in PostgreSQL. Cached pages and rate limits live in the application's memory (or in the web server in front). Background work (email, image processing) runs from a job table in PostgreSQL. A separate search engine, cache store or queue is added only when measured load demands it.
-- **Hosting.** Production runs on a virtual server at Hetzner in an EU location, from the first public day. The owner's Azure credit pays for a test server before launch and for trying later waves, until the credit ends. Prices are to be verified before purchase.
+- **Hosting.** Production runs on a virtual server at OVHcloud in an EU location, from the first public day (changed from Hetzner on 2026-12-22). The owner's Azure credit pays for a test server before launch and for trying later waves, until the credit ends. Prices are to be verified before purchase.
 - **Deployment.** Docker Compose: application, database and web server as containers described in one file, the same on a laptop and on the server. Caddy sits in front as the only program exposed to the internet: it handles HTTPS certificates automatically, passes requests to the application, and serves static files.
 - **Releases.** Tests run automatically on each change. A release to the server is one deliberate manual command from the owner.
 - **Image storage.** Images live on the server's own disk and are served by Caddy. The code reaches them through one small interface, so a later move to object storage changes one piece.
@@ -317,7 +317,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 
 **Running costs**, estimated and to be verified at purchase: about 10 to 15 euros per month in total, covered by the owner until donations exist.
 
-- Server at Hetzner: about 5 to 10 euros per month.
+- Server at OVHcloud: price to be checked at purchase (the first estimate, for another provider, was 5 to 10 euros per month).
 - Backup storage at a second provider: about 1 to 4 euros per month.
 - Domain: about 10 to 30 euros per year.
 - Email delivery: free tier at this volume.
