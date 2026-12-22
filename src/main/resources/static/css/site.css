@@ -450,3 +450,23 @@ input,
 textarea {
 	font-size: max(16px, 1em);
 }
+
+/* The owner's table of views. */
+.numbers {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.numbers th,
+.numbers td {
+	padding: 0.3em 0 0.3em 0.8em;
+	text-align: right;
+	vertical-align: top;
+}
+
+.numbers th:first-child {
+	padding-left: 0;
+	text-align: left;
+	font-weight: normal;
+	overflow-wrap: anywhere;
+}

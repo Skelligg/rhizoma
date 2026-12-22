@@ -40,6 +40,7 @@ rhizoma
 ├── owner          signing in with the one account, the owner's desk, who may do what
 ├── feed           the RSS feed
 ├── pagecache      keeping reader pages in memory for a short time
+├── views          counting how often pages are opened, for the owner only
 ├── pages          fixed pages about the site, such as the privacy and about pages
 └── ...            one package per feature, added as the build order reaches it
 ```

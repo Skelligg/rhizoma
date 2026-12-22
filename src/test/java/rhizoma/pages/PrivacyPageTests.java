@@ -87,6 +87,13 @@ class PrivacyPageTests {
 	}
 
 	@Test
+	void saysThatViewsAreCountedAndReadersAreNot() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("counts how many times", "nothing is kept about who opened")
+			.doesNotContain("no record of visits", "no analytics");
+	}
+
+	@Test
 	void saysUnsubscribingDeletesTheAddressAndItsEmails() {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("every email to it");
 	}
