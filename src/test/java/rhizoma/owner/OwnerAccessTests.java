@@ -110,6 +110,16 @@ class OwnerAccessTests {
 	}
 
 	@Test
+	void signingInForgetsEarlierWrongPasswords() {
+		for (int round = 0; round < 2; round++) {
+			for (int i = 0; i < 4; i++) {
+				login("10.0.0.7", "guess-" + i);
+			}
+			assertThat(login("10.0.0.7", "a-long-test-password")).matches(authenticated());
+		}
+	}
+
+	@Test
 	void loginPageSaysWhenSignInIsBlocked() {
 		assertThat(mvc.get().uri("/login?blocked")).bodyText().contains("Too many attempts");
 	}

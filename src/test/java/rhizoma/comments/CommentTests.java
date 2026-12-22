@@ -116,6 +116,15 @@ class CommentTests {
 	}
 
 	@Test
+	void cookieFromASecurePageIsOnlySentOverSecureConnections() {
+		Cookie cookie = mvc.post().uri("/posts/on-seams/comments").secure(true).param("body", "Hello there, everyone.")
+			.param("started", forms.started(Instant.now().minusSeconds(60))).param("website", "")
+			.with(from("1.1.1.1")).exchange().getResponse().getCookie(CommenterCookie.NAME);
+
+		assertThat(cookie.getSecure()).isTrue();
+	}
+
+	@Test
 	void sameBrowserKeepsTheSameName() {
 		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 		comment("1.1.1.2", cookie, "The second one.");
@@ -406,6 +415,9 @@ class CommentTests {
 	@Test
 	void commentFromAnOldFormCanBeSentAgainAtOnce() {
 		MvcTestResult refused = commentInPlace("My careful words.", forms.started(Instant.now().minus(2, ChronoUnit.DAYS)));
+		assertThat(refused).hasStatusOk().bodyText().contains("send it again");
+		assertThat(count()).isZero();
+
 		commentInPlace("My careful words.", refused.getResponse().getHeader(FRESH_START));
 
 		assertThat(count()).isOne();
