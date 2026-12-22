@@ -2,9 +2,12 @@ package rhizoma.feed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +18,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.transaction.annotation.Transactional;
+import org.xml.sax.InputSource;
 
 import rhizoma.TestcontainersConfiguration;
 import rhizoma.posts.PostFixtures;
@@ -90,6 +94,17 @@ class FeedTests {
 		PostFixtures.published(jdbc, "cut", "Cut & sew <now>", "a", Instant.parse("2026-03-05T10:00:00Z"));
 
 		assertThat(body()).contains("<title>Cut &amp; sew &lt;now&gt;</title>");
+	}
+
+	@Test
+	void charactersThatXmlForbidsAreLeftOut() throws Exception {
+		PostFixtures.published(jdbc, "pasted", "Pasted\u000B title", "From a\u000B PDF\u0001 file\uFFFE. \uD83E\uDDF5",
+				Instant.parse("2026-03-05T10:00:00Z"));
+
+		String feed = body();
+
+		DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new InputSource(new StringReader(feed)));
+		assertThat(feed).contains("<title>Pasted title</title>").contains("From a PDF file. \uD83E\uDDF5");
 	}
 
 	@Test

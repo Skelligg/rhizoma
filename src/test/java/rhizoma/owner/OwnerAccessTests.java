@@ -5,6 +5,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 
+import java.net.URI;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -80,12 +82,41 @@ class OwnerAccessTests {
 	}
 
 	@Test
+	void theBlockCannotBeAvoidedByEncodingTheAddress() {
+		// "%6c" is the letter "l": the sign-in filter reads this address as /login.
+		for (int i = 0; i < 5; i++) {
+			login("10.0.0.6", "guess-" + i);
+		}
+
+		MvcTestResult result = mvc.post()
+			.uri(URI.create("/%6cogin"))
+			.param("username", "owner")
+			.param("password", "a-long-test-password")
+			.with(csrf())
+			.with(from("10.0.0.6"))
+			.exchange();
+
+		assertThat(result).matches(unauthenticated());
+		assertThat(result).hasRedirectedUrl("/login?blocked");
+	}
+
+	@Test
 	void wrongPasswordsFromOneAddressDoNotBlockAnother() {
 		for (int i = 0; i < 5; i++) {
 			login("10.0.0.4", "guess-" + i);
 		}
 
 		assertThat(login("10.0.0.5", "a-long-test-password")).matches(authenticated());
+	}
+
+	@Test
+	void signingInForgetsEarlierWrongPasswords() {
+		for (int round = 0; round < 2; round++) {
+			for (int i = 0; i < 4; i++) {
+				login("10.0.0.7", "guess-" + i);
+			}
+			assertThat(login("10.0.0.7", "a-long-test-password")).matches(authenticated());
+		}
 	}
 
 	@Test

@@ -52,6 +52,11 @@ class CommentForms {
 		return started(clock.instant());
 	}
 
+	/** The value for a form that is shown again after a refusal, and may be sent at once. */
+	String startedLongEnoughAgo() {
+		return started(clock.instant().minusSeconds(properties.minSeconds()));
+	}
+
 	String started(Instant openedAt) {
 		String millis = Long.toString(openedAt.toEpochMilli());
 		return millis + "." + sign(millis);

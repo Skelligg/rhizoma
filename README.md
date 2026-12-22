@@ -4,7 +4,7 @@ An independent community site for fashion as a creative act.
 
 rhizoma is small, slow and self-hosted. It carries no advertising and no trackers, and nothing buys entry or standing. The code is open so that members can check how the site works, and so that others can run their own.
 
-The project is at its beginning. What exists so far is the skeleton of the application.
+The site is built in stages. What exists so far is stage 0: a blog with one author, anonymous comments, an RSS feed and email sign-up. Accounts and the forum come next.
 
 ## Documents
 

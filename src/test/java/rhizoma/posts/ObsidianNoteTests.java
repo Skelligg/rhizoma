@@ -144,6 +144,30 @@ class ObsidianNoteTests {
 	}
 
 	@Test
+	void commentAroundACodeBlockIsLeftOutWhole() {
+		ObsidianNote note = ObsidianNote.read("a.md",
+				"Shown.\n\n%%\nprivate one\n\n```\nprivate code\n```\n\n![[private.jpg]]\n%%\nEnd.\n");
+
+		assertThat(markdown(note)).isEqualTo("Shown.\n\n\nEnd.\n");
+		assertThat(note.images()).isEmpty();
+	}
+
+	@Test
+	void commentThatIsNeverClosedIsLeftOutToTheEnd() {
+		ObsidianNote note = ObsidianNote.read("a.md", "Shown.\n\n%% private\n\n![[private.jpg]]\nmore private\n");
+
+		assertThat(markdown(note)).isEqualTo("Shown.\n\n");
+		assertThat(note.images()).isEmpty();
+	}
+
+	@Test
+	void percentSignsInsideCodeDoNotOpenAComment() {
+		String text = "```\n100%%\n```\nThen `50%%` and more.\n";
+
+		assertThat(markdown(ObsidianNote.read("a.md", text))).isEqualTo(text);
+	}
+
+	@Test
 	void calloutBecomesAQuotationWithItsTitleInBold() {
 		assertThat(markdown(ObsidianNote.read("a.md", "> [!note] Mind this\n> The text.\n")))
 			.isEqualTo("> **Mind this**\n> The text.\n");
