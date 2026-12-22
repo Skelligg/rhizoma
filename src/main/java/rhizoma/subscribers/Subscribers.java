@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import rhizoma.posts.PostPublished;
+import rhizoma.posts.PostUnpublished;
 
 /** Signing up, confirming, stopping, and the email for each new post. */
 @Service
@@ -49,7 +50,8 @@ class Subscribers {
 
 	/**
 	 * Asks for a confirmation email. Says nothing about whether the address was already known: a
-	 * confirmed address gets nothing, and a waiting one gets at most one confirmation a day.
+	 * confirmed address gets nothing, and a waiting one gets at most one confirmation a day,
+	 * and no second one while the first has not gone out.
 	 */
 	void signUp(String email) {
 		Timestamp now = Timestamp.from(clock.instant());
@@ -60,9 +62,12 @@ class Subscribers {
 				update subscriber set confirmation_sent_at = ?
 				where email = ? and confirmed_at is null
 				  and (confirmation_sent_at is null or confirmation_sent_at < ?)
+				  and not exists (select 1 from outbox
+				                  where recipient = subscriber.email and unsubscribe_url is null
+				                    and sent_at is null and attempts < ?)
 				returning token
 				""")
-			.params(now, email, Timestamp.from(clock.instant().minus(RESEND_AFTER)))
+			.params(now, email, Timestamp.from(clock.instant().minus(RESEND_AFTER)), Outbox.MOST_ATTEMPTS)
 			.query(String.class)
 			.optional();
 		token.ifPresent(t -> queue(email, "Confirm your email for rhizoma", """
@@ -105,10 +110,11 @@ class Subscribers {
 		}
 		String unsubscribe = properties.link("/unsubscribe?token=");
 		jdbc.sql("""
-				insert into outbox (recipient, subject, body, unsubscribe_url)
-				select email, :subject, :text || :unsubscribe || token || :after, :unsubscribe || token
+				insert into outbox (recipient, subject, body, unsubscribe_url, post_id)
+				select email, :subject, :text || :unsubscribe || token || :after, :unsubscribe || token, :post
 				from subscriber where confirmed_at is not null
 				""")
+			.param("post", post.id())
 			.param("subject", "New on rhizoma: " + post.title())
 			.param("text", """
 					%s
@@ -121,6 +127,17 @@ class Subscribers {
 			.param("unsubscribe", unsubscribe)
 			.param("after", "\n")
 			.update();
+	}
+
+	/**
+	 * Stops the emails about a post that is no longer public. If none had gone out yet, nobody has
+	 * heard of the post, so publishing it again announces it. (Deleting a post deletes its emails
+	 * in the database.)
+	 */
+	@EventListener
+	void stopAnnouncing(PostUnpublished post) {
+		jdbc.sql("delete from outbox where post_id = ? and sent_at is null").param(post.id()).update();
+		jdbc.sql("delete from announced_post where post_id = ? and first_sent_at is null").param(post.id()).update();
 	}
 
 	private void queue(String recipient, String subject, String body, String unsubscribeUrl) {

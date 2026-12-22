@@ -1,7 +1,9 @@
 package rhizoma.subscribers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -97,6 +99,17 @@ class SubscriberTests {
 		subscribe("1.1.1.1", "reader@example.org");
 
 		assertThat(subscribe("1.1.1.2", "reader@example.org")).hasStatusOk().bodyText().contains("Check your inbox");
+		assertThat(waiting()).hasSize(1);
+	}
+
+	@Test
+	void signingUpAgainAnotherDaySendsAnotherConfirmation() {
+		subscribe("1.1.1.1", "reader@example.org");
+		outbox.sendWaiting();
+		jdbc.sql("update subscriber set confirmation_sent_at = now() - interval '2 days'").update();
+
+		subscribe("1.1.1.1", "reader@example.org");
+
 		assertThat(waiting()).hasSize(1);
 	}
 
@@ -239,6 +252,52 @@ class SubscriberTests {
 		assertThat(waiting()).hasSize(1);
 	}
 
+	@Test
+	void aPostTakenOffTheSiteBeforeItsEmailsWentOutIsNotAnnounced() {
+		confirmedReader();
+		long id = publishNewPost("Notes on wax");
+
+		change(id, "unpublish");
+
+		assertThat(waiting()).isEmpty();
+	}
+
+	@Test
+	void aPostTakenOffBeforeItsEmailsWentOutIsAnnouncedWhenItReturns() {
+		confirmedReader();
+		long id = publishNewPost("Notes on wax");
+
+		change(id, "unpublish");
+		change(id, "publish");
+
+		assertThat(waiting()).hasSize(1);
+	}
+
+	@Test
+	void aPostWhoseEmailsWentOutIsNotAnnouncedAgainEvenMuchLater() {
+		confirmedReader();
+		long id = publishNewPost("Notes on wax");
+		outbox.sendWaiting();
+		jdbc.sql("update outbox set sent_at = now() - interval '8 days'").update();
+		outbox.sendWaiting();
+
+		change(id, "unpublish");
+		change(id, "publish");
+
+		assertThat(waiting()).isEmpty();
+	}
+
+	@Test
+	void aDeletedPostIsNotAnnounced() {
+		confirmedReader();
+		long id = publishNewPost("Notes on wax");
+
+		mvc.post().uri("/write/posts/" + id + "/delete").with(owner()).with(csrf()).exchange();
+
+		assertThat(jdbc.sql("select count(*) from post").query(Long.class).single()).isZero();
+		assertThat(waiting()).isEmpty();
+	}
+
 	// Stopping
 
 	@Test
@@ -316,6 +375,21 @@ class SubscriberTests {
 	}
 
 	@Test
+	void emailsAlreadySentStayMarkedWhenSendingIsCutShort() {
+		for (int i = 1; i <= 3; i++) {
+			jdbc.sql("insert into outbox (recipient, subject, body) values (?, 's', 'b')")
+				.param("reader" + i + "@example.org")
+				.update();
+		}
+		// An Error stands in for the application being stopped partway through.
+		doNothing().doThrow(new Error("stopped")).when(mailSender).send(any(MimeMessage.class));
+
+		assertThatThrownBy(() -> outbox.sendWaiting()).hasMessage("stopped");
+
+		assertThat(waiting()).extracting(Mail::recipient).containsExactly("reader2@example.org", "reader3@example.org");
+	}
+
+	@Test
 	void failedEmailStaysWaitingAndIsTriedAgainLater() {
 		subscribe("1.1.1.1", "reader@example.org");
 		doThrow(new MailSendException("down")).when(mailSender).send(any(MimeMessage.class));
@@ -340,6 +414,18 @@ class SubscriberTests {
 	}
 
 	record Mail(String recipient, String subject, String body) {
+	}
+
+	private void confirmedReader() {
+		subscribe("1.1.1.1", "reader@example.org");
+		confirm();
+		jdbc.sql("delete from outbox").update();
+	}
+
+	/** Presses one of the editor's buttons for the post "Notes on wax". */
+	private void change(long id, String action) {
+		assertThat(mvc.post().uri("/write/posts/" + id).param("title", "Notes on wax").param("slug", "notes-on-wax")
+			.param("body", "a").param("action", action).with(owner()).with(csrf())).hasStatus3xxRedirection();
 	}
 
 	private long publishNewPost(String title) {

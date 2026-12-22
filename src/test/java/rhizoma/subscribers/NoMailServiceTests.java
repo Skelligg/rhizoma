@@ -63,6 +63,16 @@ class NoMailServiceTests {
 	}
 
 	@Test
+	void signingUpOnSeveralDaysLeavesOneConfirmationWaiting() {
+		subscribers.signUp("reader@example.org");
+		jdbc.sql("update subscriber set confirmation_sent_at = now() - interval '2 days'").update();
+
+		subscribers.signUp("reader@example.org");
+
+		assertThat(jdbc.sql("select count(*) from outbox").query(Long.class).single()).isOne();
+	}
+
+	@Test
 	void signingUpSaysTheEmailsStartLaterWhileNoMailHostIsSet() {
 		assertThat(mvc.post().uri("/subscribe").param("email", "reader@example.org").param("website", ""))
 			.hasStatusOk()

@@ -57,8 +57,11 @@ class Post {
 		return true;
 	}
 
-	void unpublish() {
+	/** @return whether the post went from published to draft */
+	boolean unpublish() {
+		boolean wasPublished = publishedAt != null;
 		publishedAt = null;
+		return wasPublished;
 	}
 
 	boolean isDraft() {
