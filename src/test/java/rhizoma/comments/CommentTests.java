@@ -6,12 +6,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 
 import jakarta.servlet.http.Cookie;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -112,6 +116,15 @@ class CommentTests {
 	}
 
 	@Test
+	void cookieFromASecurePageIsOnlySentOverSecureConnections() {
+		Cookie cookie = mvc.post().uri("/posts/on-seams/comments").secure(true).param("body", "Hello there, everyone.")
+			.param("started", forms.started(Instant.now().minusSeconds(60))).param("website", "")
+			.with(from("1.1.1.1")).exchange().getResponse().getCookie(CommenterCookie.NAME);
+
+		assertThat(cookie.getSecure()).isTrue();
+	}
+
+	@Test
 	void sameBrowserKeepsTheSameName() {
 		Cookie cookie = comment("1.1.1.1", null, "The first one.").getResponse().getCookie(CommenterCookie.NAME);
 		comment("1.1.1.2", cookie, "The second one.");
@@ -180,6 +193,24 @@ class CommentTests {
 		assertThat(jdbc.sql("select count(*) from comment where held").query(Long.class).single()).isEqualTo(2);
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "Best cheap bags t.me/bagdeals", "See bit.ly/abc for bags", "Look at mode.be today",
+			"Look at bags.fashion today", "Look at SHOP.EXAMPLE/bags today", "Look at EXAMPLE.COM today" })
+	void shortAndUnusualAddressesAlsoCountAsLinks(String body) {
+		comment("1.1.1.1", null, body);
+
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isTrue();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "A lovely seam.It holds well.", "Wool, silk, etc. and/or linen.",
+			"About 2.5cm wide, i.e. narrow.", "Made in the U.S.A. in 1998..." })
+	void ordinaryWritingIsNotTakenForALink(String body) {
+		comment("1.1.1.1", null, body);
+
+		assertThat(jdbc.sql("select held from comment").query(Boolean.class).single()).isFalse();
+	}
+
 	@Test
 	void emptyCommentIsRefused() {
 		assertThat(comment("1.1.1.1", null, "   ")).hasStatusOk().bodyText().contains("The comment is empty.");
@@ -236,6 +267,15 @@ class CommentTests {
 
 		assertThat(comment("1.1.1.2", null, "Great writing, thank you.")).hasStatus3xxRedirection();
 		assertThat(count()).isEqualTo(2);
+	}
+
+	@Test
+	void commentDateIsTheDayInBelgium() {
+		comment("1.1.1.1", null, "Great writing, thank you.");
+		// 23:30 UTC on 4 March is 00:30 on 5 March in Brussels.
+		jdbc.sql("update comment set created_at = '2026-03-04T23:30:00Z'").update();
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("5 March 2026").doesNotContain("4 March 2026");
 	}
 
 	@Test
@@ -345,6 +385,42 @@ class CommentTests {
 			.contains("One more comment.");
 		assertThat(count()).isEqualTo(3);
 		assertThat(comment("2.2.2.3", null, "From somewhere else.")).hasStatus3xxRedirection();
+	}
+
+	@Test
+	void commentsSentAtTheSameMomentCannotPassTheLimit() throws Exception {
+		var start = new CountDownLatch(1);
+		try (var threads = Executors.newFixedThreadPool(20)) {
+			for (int i = 0; i < 20; i++) {
+				String body = "Parallel comment number " + i;
+				threads.submit(() -> {
+					start.await();
+					return comment("5.5.5.5", null, body);
+				});
+			}
+			start.countDown();
+		}
+
+		assertThat(count()).isEqualTo(3);
+	}
+
+	@Test
+	void correctedCommentCanBeSentAtOnceAfterARefusal() {
+		MvcTestResult refused = commentInPlace("Nice post!", forms.started(Instant.now().minusSeconds(60)));
+		commentInPlace("Nice post, thank you!", refused.getResponse().getHeader(FRESH_START));
+
+		assertThat(count()).isOne();
+	}
+
+	@Test
+	void commentFromAnOldFormCanBeSentAgainAtOnce() {
+		MvcTestResult refused = commentInPlace("My careful words.", forms.started(Instant.now().minus(2, ChronoUnit.DAYS)));
+		assertThat(refused).hasStatusOk().bodyText().contains("send it again");
+		assertThat(count()).isZero();
+
+		commentInPlace("My careful words.", refused.getResponse().getHeader(FRESH_START));
+
+		assertThat(count()).isOne();
 	}
 
 	@Test

@@ -32,8 +32,6 @@ final class ObsidianNote {
 	/** {@code [[Note]]}, {@code [[Note#Heading]]}, {@code [[Note|shown text]]}. */
 	private static final Pattern WIKILINK = Pattern.compile("\\[\\[([^\\]|#]+)(?:#[^\\]|]*)?(?:\\|([^\\]]+))?\\]\\]");
 
-	private static final Pattern COMMENT = Pattern.compile("%%.*?%%", Pattern.DOTALL);
-
 	/** {@code > [!note] Title} opening a callout. */
 	private static final Pattern CALLOUT = Pattern.compile("^((?:>[ \\t]*)+)\\[![\\w-]+\\][+-]?[ \\t]*(.*)(\\n|$)",
 			Pattern.MULTILINE);
@@ -44,6 +42,14 @@ final class ObsidianNote {
 	private static final Pattern BLOCK_MARKER = Pattern.compile("[ \\t]+\\^[A-Za-z0-9-]+[ \\t]*$", Pattern.MULTILINE);
 
 	private static final Pattern FENCED_CODE = Pattern.compile("^(```|~~~).*?^\\1[ \\t]*$\\n?",
+			Pattern.MULTILINE | Pattern.DOTALL);
+
+	/**
+	 * Code, or a comment, whichever opens first: {@code %%} inside code opens no comment, and code
+	 * inside a comment belongs to it. A comment that is never closed runs to the end of the note.
+	 */
+	private static final Pattern CODE_OR_COMMENT = Pattern.compile(
+			"(?<code>^(```|~~~).*?^\\2[ \\t]*$\\n?|(?<!`)(`+)(?!`)[^\\n]*?(?<!`)\\3(?!`))|%%.*?(?:%%|\\z)",
 			Pattern.MULTILINE | Pattern.DOTALL);
 
 	private static final Pattern TITLE_PROPERTY = Pattern.compile("^title:[ \\t]*(.*?)[ \\t]*$");
@@ -85,7 +91,7 @@ final class ObsidianNote {
 				rest = String.join("\n", java.util.Arrays.copyOfRange(lines, close + 1, lines.length));
 			}
 		}
-		return new ObsidianNote(title, withoutTitleHeading(rest, title));
+		return new ObsidianNote(title, withoutTitleHeading(withoutComments(rest), title));
 	}
 
 	String title() {
@@ -96,15 +102,14 @@ final class ObsidianNote {
 	Set<String> images() {
 		Set<String> names = new LinkedHashSet<>();
 		for (String prose : prose(body)) {
-			String visible = COMMENT.matcher(prose).replaceAll("");
-			Matcher embed = EMBED.matcher(visible);
+			Matcher embed = EMBED.matcher(prose);
 			while (embed.find()) {
 				String name = target(embed.group(1));
 				if (IMAGE_FILE.matcher(name).matches()) {
 					names.add(name);
 				}
 			}
-			Matcher image = MARKDOWN_IMAGE.matcher(visible);
+			Matcher image = MARKDOWN_IMAGE.matcher(prose);
 			while (image.find()) {
 				localFile(image.group(2)).ifPresent(names::add);
 			}
@@ -130,8 +135,7 @@ final class ObsidianNote {
 	}
 
 	private static String convert(String text, Map<String, String> images, Function<String, Optional<String>> posts) {
-		String result = COMMENT.matcher(text).replaceAll("");
-		result = replace(EMBED, result, embed -> {
+		String result = replace(EMBED, text, embed -> {
 			String name = target(embed.group(1));
 			if (IMAGE_FILE.matcher(name).matches()) {
 				return "![](" + images.getOrDefault(name, name) + ")";
@@ -205,6 +209,11 @@ final class ObsidianNote {
 			return value.substring(1, value.length() - 1).strip();
 		}
 		return value;
+	}
+
+	/** Comments are private, so they go before anything else reads the note. */
+	private static String withoutComments(String text) {
+		return replace(CODE_OR_COMMENT, text, found -> found.group("code") == null ? "" : found.group());
 	}
 
 	/** Leaves out a first heading that only repeats the title, since the post shows its title. */

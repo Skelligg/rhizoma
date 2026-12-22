@@ -81,15 +81,19 @@ class PostEditor {
 		Post post = existing == null ? new Post(slug, form.title(), form.body()) : existing;
 		post.rewrite(slug, form.title(), form.body());
 		boolean newlyPublished = false;
+		boolean takenOff = false;
 		switch (publishing) {
 			case PUBLISH -> newlyPublished = post.publish(clock.instant());
-			case UNPUBLISH -> post.unpublish();
+			case UNPUBLISH -> takenOff = post.unpublish();
 			case KEEP -> {
 			}
 		}
 		Post saved = repository.save(post);
 		if (newlyPublished) {
 			events.publishEvent(new PostPublished(saved.id(), saved.slug(), saved.title()));
+		}
+		if (takenOff) {
+			events.publishEvent(new PostUnpublished(saved.id()));
 		}
 		return new Result(saved, List.of());
 	}

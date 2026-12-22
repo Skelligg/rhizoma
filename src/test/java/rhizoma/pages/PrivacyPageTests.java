@@ -92,6 +92,11 @@ class PrivacyPageTests {
 	}
 
 	@Test
+	void saysHowLongBackupsAreKept() {
+		assertThat(mvc.get().uri("/privacy")).bodyText().contains("Backups", "copied", "after 30 days");
+	}
+
+	@Test
 	void doesNotPromiseThatNoLogExists() {
 		assertThat(mvc.get().uri("/privacy")).bodyText().doesNotContain("keeps no log").contains("error log");
 	}
@@ -103,12 +108,19 @@ class PrivacyPageTests {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<a class=\"home-link\" href=\"/\">Home</a>");
 		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
 			.contains("<a class=\"home-link\" href=\"/\">Home</a>");
-		assertThat(mvc.get().uri("/")).bodyText().doesNotContain("home-link");
 	}
 
 	@Test
 	void explainsTheEmailList() {
 		assertThat(mvc.get().uri("/privacy")).bodyText().contains("<h2>Email</h2>").contains("confirm");
+	}
+
+	@Test
+	void describesItselfForLinkPreviews() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.contains("<meta name=\"description\" content=\"")
+			.contains("<meta property=\"og:title\" content=\"Privacy\">")
+			.contains("<meta property=\"og:url\" content=\"https://rhizoma.test/privacy\">");
 	}
 
 }

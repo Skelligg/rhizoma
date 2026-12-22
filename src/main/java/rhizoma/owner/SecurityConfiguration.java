@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -20,6 +21,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -69,6 +72,9 @@ class SecurityConfiguration {
 	/** Turns away sign-in attempts from an address that has sent too many wrong passwords. */
 	static final class BlockedLoginFilter extends OncePerRequestFilter {
 
+		/** Matches exactly what the sign-in filter matches, so no spelling of the address slips past. */
+		private final RequestMatcher signIn = PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/login");
+
 		private final LoginAttempts attempts;
 
 		BlockedLoginFilter(LoginAttempts attempts) {
@@ -77,7 +83,7 @@ class SecurityConfiguration {
 
 		@Override
 		protected boolean shouldNotFilter(HttpServletRequest request) {
-			return !("POST".equals(request.getMethod()) && (request.getContextPath() + "/login").equals(request.getRequestURI()));
+			return !signIn.matches(request);
 		}
 
 		@Override

@@ -3,6 +3,8 @@ package rhizoma.posts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MarkdownTests {
 
@@ -54,6 +56,33 @@ class MarkdownTests {
 			.doesNotContain("<img")
 			.contains("<a href=\"https://example.org/coat.jpg\" rel=\"nofollow noopener\">A coat</a>")
 			.contains("(example.org)");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "//cdn.example.com/a.jpg", "https://my_bucket.example.com/a.jpg",
+			"https://example.org/a|b.jpg", "HTTPS://example.org/a.jpg", "https:example.org/a.jpg",
+			"https://rhizoma.eu@example.org/a.jpg", "https://rhizoma.eu.example.org/a.jpg",
+			"/\\\\example.org/a.jpg", "\\\\\\\\example.org/a.jpg", "< //example.org/a.jpg>" })
+	void imageFromAnotherSiteIsNeverEmbeddedHoweverItsAddressIsWritten(String address) {
+		String post = "![A coat](" + address + ")";
+
+		assertThat(markdown.toHtml(post)).doesNotContain("<img").contains("<a href=").contains("A coat</a>");
+		assertThat(markdown.firstImage(post)).isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "/images/coat.jpg", "https://rhizoma.eu/images/coat.jpg",
+			"https://www.rhizoma.eu/images/coat.jpg" })
+	void imageFromThisSiteIsShownHoweverItsAddressIsWritten(String address) {
+		assertThat(markdown.toHtml("![A coat](" + address + ")")).contains("<img src=\"" + address + "\"");
+		assertThat(markdown.firstImage("![A coat](" + address + ")")).contains(address);
+	}
+
+	@Test
+	void unusualLinkToAnotherSiteAlsoShowsWhereItGoes() {
+		assertThat(markdown.toHtml("[a](//example.org/a) [b](https://my_shop.example.com/b)"))
+			.contains("(example.org)")
+			.contains("(my_shop.example.com)");
 	}
 
 	@Test
@@ -117,6 +146,36 @@ class MarkdownTests {
 	@Test
 	void otherAddressOnItsOwnLineStaysText() {
 		assertThat(markdown.toHtml("https://example.org/page")).doesNotContain("data-video").doesNotContain("<figure");
+	}
+
+	@Test
+	void summaryIsThePlainTextOfTheOpeningParagraphs() {
+		assertThat(markdown.summary("# A heading\n\nA seam is a **decision**,\nnot an accident.\n\n![A coat](/images/coat.jpg)\n\nSee [the archive](https://example.org/a)."))
+			.isEqualTo("A seam is a decision, not an accident. See the archive.");
+	}
+
+	@Test
+	void longSummaryIsCutAtAWordAndEndsWithAnEllipsis() {
+		String summary = markdown.summary("word ".repeat(100));
+
+		assertThat(summary).endsWith("word…").hasSizeLessThanOrEqualTo(201);
+	}
+
+	@Test
+	void summaryLeavesOutAVideo() {
+		assertThat(markdown.summary("https://www.youtube.com/watch?v=dQw4w9WgXcQ\n\nAfter the video."))
+			.isEqualTo("After the video.");
+	}
+
+	@Test
+	void firstImageIsTheFirstPictureFromThisSite() {
+		assertThat(markdown.firstImage("Text.\n\n![Out](https://example.org/a.jpg)\n\n![A coat](/images/coat.jpg)\n\n![B](/images/b.jpg)"))
+			.contains("/images/coat.jpg");
+	}
+
+	@Test
+	void postWithoutAPictureFromThisSiteHasNoFirstImage() {
+		assertThat(markdown.firstImage("![Out](https://example.org/a.jpg) and text")).isEmpty();
 	}
 
 }

@@ -120,4 +120,48 @@ class PostPageTests {
 			.doesNotContain("All posts");
 	}
 
+	/**
+	 * Apps that show a preview of a shared link (messages, chats, search results) read the
+	 * description and Open Graph tags.
+	 */
+	@Test
+	void describesItselfForLinkPreviews() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "A seam is a **decision**.\n\n![A coat](/images/coat.jpg)",
+				YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText()
+			.contains("<meta name=\"description\" content=\"A seam is a decision.\">")
+			.contains("<meta property=\"og:title\" content=\"On seams\">")
+			.contains("<meta property=\"og:description\" content=\"A seam is a decision.\">")
+			.contains("<meta property=\"og:type\" content=\"article\">")
+			.contains("<meta property=\"og:url\" content=\"https://rhizoma.test/posts/on-seams\">")
+			.contains("<meta property=\"og:site_name\" content=\"rhizoma\">")
+			.contains("<meta property=\"og:image\" content=\"https://rhizoma.test/images/coat.jpg\">");
+	}
+
+	@Test
+	void postWithoutAPictureHasNoPreviewImage() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "Only words.", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("og:title").doesNotContain("og:image");
+	}
+
+	@Test
+	void previewTextIsEscaped() {
+		PostFixtures.published(jdbc, "quotes", "A \"quoted\" <title>", "She said \"no\" <b>loudly</b>.", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/quotes")).bodyText()
+			.contains("<meta property=\"og:title\" content=\"A &quot;quoted&quot; &lt;title&gt;\">")
+			// HTML written in the post is left out of the summary.
+			.contains("<meta name=\"description\" content=\"She said &quot;no&quot; loudly.\">");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerSeesTheSamePreviewTags() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "Words.", YESTERDAY);
+
+		assertThat(mvc.get().uri("/posts/on-seams")).bodyText().contains("<meta property=\"og:title\" content=\"On seams\">");
+	}
+
 }

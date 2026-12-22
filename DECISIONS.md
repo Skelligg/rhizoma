@@ -26,22 +26,33 @@ The decisions in this file describe the destination. The site is built in waves,
 - Opt-in email for new posts, and an RSS feed.
 - **Older pieces** (decided 2026-12-15, changed 2026-12-16). The owner reworks older notes into posts, as filler for readers who look back and so the site shows content from the first visit. They are posted one by one like any other post and carry the day they go up. Each ends with an author's note that says when the piece was first written and adds the owner's current thoughts. The email list gathered here becomes the first group to be invited.
 - **Importing from Obsidian** (decided 2026-12-16). The owner writes in Obsidian. The desk has one form that takes a note's file and its pictures and makes a draft post from them: the title is the note's name or its `title` property, pictures are uploaded, links to notes that are published posts become links and other links plain text, and Obsidian comments are left out. Importing the same note again updates the post. The editor stays for small fixes.
+- About page (decided 2026-12-21): a few short lines by the owner, linked only from the front page, beside the site's name.
 - Privacy page. The charter stays in this file, not on the site, until the move to a forum (decided 2026-12-15).
 - Public, cached, with a plain typographic look that reads well on a phone. A small "Home" link sits at the top left, above the writing, on post pages and the privacy page (decided 2026-12-16), so a reader who arrives on a post can find the others.
 
 **Stage 1: members.** Built while stage 0 runs, and launched when it is ready. Extra features that happen to be finished can ship with it, but stage 1 does not wait for them.
 
-- **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with an avatar and short text.
+- **Accounts.** Joining through an invite link: pseudonym, email, password, age confirmation. Email confirmation, login, password reset. A simple profile with a short text. No avatars (decided 2026-12-16): a member is recognised by their name and the colour it is shown in, which they choose.
 - **Invite links.** One per video, each with an expiry or a use limit, placed in video descriptions and sent to the email list. A screen for the owner to create them and see how many joined through each. Members who join this way are the founding cohort, sponsored by the owner.
 - **Posts by members**, from the first day, with the same editor. Edit and delete own post.
 - **Comments.** Nested replies, after the model of Reddit's comment threads. Edit and delete own comment.
-- **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. The owner's posts and members' posts look the same.
+- **Journal** (decided 2026-12-16). An edited section beside the forum, for long-form pieces that deserve to last. It starts with the owner's stage 0 posts, which become its first pieces. The owner can also publish members' pieces and, from stage 2, interviews with designers, chosen by the work as editorial choice, as with designer pages. A journal piece ranks the work, not the person, so it does not break "no visible hierarchy". The forum is the conversation around the journal, including discussion of its pieces. How the journal and the forum share the front page is for the stage 1 design round.
+- **Front page.** One stream in chronological order, newest post first. A new comment does not move a post. In the forum, the owner's posts and members' posts look the same.
+- **Search** (moved into stage 1 on 2026-12-16). Members and readers can search posts, threads and the journal, with PostgreSQL's built-in text search (see "Technical").
+- **Email digest** (decided 2026-12-16). The email for new posts becomes a digest, replacing one email per post.
+- **Topic spaces** (moved into stage 1 on 2026-12-16; see "Forum shape"). Stage 1 is where the blog becomes a forum: posts and threads sit in a few broad spaces that readers can explore, such as designers.
 - **Moderation.** Hide a post or comment with a reason, ban a member. A report button that emails the owner.
 - **Fixed pages.** Rules, and a contact address for complaints and security reports.
 - **Member rights.** Account deletion works from the first day. Data export is done by hand on request until it is automated.
 - **Backups** must be running before accounts open.
 
-**Later waves**, in the order the need appears: topic spaces and tags, the public moderation log and remaining moderation tools, the wiki, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, search, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
+**Stage 2: the wiki and designers** (decided 2026-12-16).
+
+- The wiki arrives once there are enough posts and threads to draw from (see "Wiki").
+- The owner contacts designers: to invite them onto the site, or at least to interview them for the blog. Interviews give the site credibility, give members something to discuss, and let members meet designers.
+- An Instagram account that promotes the writing may start in stage 1 or 2. It carries excerpts and points back to the site; the writing itself lives only on rhizoma, and nothing from Instagram is embedded on the site.
+
+**Later waves**, in the order the need appears: tags, the public moderation log and remaining moderation tools, the application and sponsor system, automatic reputation and invite refill, designed profiles, private messages, the finances page (with the first donation). Until reputation is automated, the owner grants invites by hand.
 
 Before the forum wave, recruit five to ten people who commit to posting.
 
@@ -77,7 +88,8 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 - At launch the forum covers **creative work only**: garments, designers, collections, construction, history, criticism, making your own.
 - Practical sourcing ("where does one find this designer") is allowed inside a discussion.
-- Personal style (outfit sharing) and acquisition (deals, resale value, legit checks) are not in scope at launch. Whether to open either one later is to be discussed by the forum as a group.
+- Personal style (outfit sharing) is not in scope at launch. Whether to open it later is to be discussed by the forum as a group.
+- Acquisition (trading, deals, resale value, legit checks) is not part of stage 0. It opens as its own topic space in stage 1 (decided 2026-12-16), so it stays apart from the creative discussion.
 
 ## Governance
 
@@ -121,13 +133,13 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 - Chronological order: newest post first (decided 2026-12-15, replacing order by recent activity). A new comment does not move a post up. There is no vote-ranked feed.
 - Discovery happens through links. Writers link their posts to other posts, and a reader moves on from one post to the next by following them, as in the diary reading idea. Most readers will not follow every link, and that is fine.
-- Topic-divided spaces, once there are enough posts to need them.
+- Topic-divided spaces, from stage 1.
 - Nested comment replies (stage 1). Reddit's nested comments are the model the owner likes. Reddit is not a model for anything else: the layout has moved away from it.
 
 **Topic spaces.**
 
 - A small fixed set of spaces, defined by the owner. Members propose new spaces in the meta section; a space is added when discussion supports it. Members cannot create spaces on their own.
-- Draft set at launch (names can change): Designers and collections; Making; History and criticism; Meta.
+- Draft set at launch (names can change): Designers and collections; Making; History and criticism; Trading (added 2026-12-16); Meta.
 - Tags inside a space carry finer topics (a designer, an era, a technique) and link to the wiki pages on the same subject.
 - One kind of thread: a written piece, which may contain links and images. A bare link without commentary is not a thread.
 
@@ -168,7 +180,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 
 ## Wiki
 
-- A minimal wiki, built as one of the later waves and seeded by the owner: Markdown pages, full revision history, revert. Reference pages the owner writes during stage 0 become its first pages.
+- A minimal wiki, built in stage 2 and seeded by the owner: Markdown pages, full revision history, revert. Reference pages the owner writes during stage 0 become its first pages.
 - Any member can edit. Every change is in the public history. Moderators can revert.
 - The wiki is factual and attributes views to their sources. Argument belongs in a forum thread linked to the page.
 - Wiki edits feed the hidden reputation.
@@ -189,7 +201,7 @@ No fashion brand, forum or app with the exact name "Rhizoma" turned up in a web 
 - **Public, not indexed:** the moderation log without affected members' names, and the meta space.
 - **Members only:** applications, the moderation log with names, hidden posts (behind a click), the invite chain.
 - **Moderators only:** the queue, reports, appeals, who reported what.
-- **Profiles:** each member chooses public or members-only. The default is members-only. Outsiders always see the pseudonym and avatar beside posts.
+- **Profiles:** each member chooses public or members-only. The default is members-only. Outsiders always see the pseudonym, in its colour, beside posts.
 
 ## Private messages
 
@@ -231,11 +243,11 @@ Decided 2026-12-15, replacing the planned marketplace.
 
 ## Expression, not status
 
-- Every member gets the same full toolkit from the first day: avatar, name colour and style, and a profile page they design.
+- Every member gets the same full toolkit from the first day: name colour and style, and a profile page they design. No avatars (decided 2026-12-16).
 - Nothing is earned and nothing is bought. No awarded badges, no donor badge.
 - A profile can list plain facts such as wiki pages written and threads started, as a record and not as an award.
-- Full freedom on the member's own profile page; a restrained set (avatar, name colour) inside threads.
-- Version 1 can start with avatar, colour and a simple profile, and grow from there.
+- Full freedom on the member's own profile page; only the name colour inside threads.
+- Version 1 can start with the name colour and a simple profile, and grow from there.
 
 ## Independence
 
@@ -257,6 +269,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - Donations are accepted. Donors get nothing visible. Thanks can appear on the finances page with the donor's consent.
 - A public page shows costs and donations received.
 - Order of use for donations: running costs, then a reserve of several months' costs, then compensation for the maintainer.
+- **What the compensation pays for** (decided 2026-12-16). rhizoma is both the forum and the journal, and the owner's work on it is running and maintaining the site, editing and writing the journal, and making the videos. Compensation pays for that work. The aim is a modest living, enough to do this as work and to grow it steadily and slowly, not a profit.
 - Maintainer compensation is its own line on the public finances page. It has a stated ceiling tied to the work done, not to the volume of donations. Surplus above the ceiling stays with the project. Changing the ceiling goes through public meta discussion. The donation page says plainly that part may pay the maintainer once costs are covered.
 - There is no marketplace, so no marketplace income.
 
@@ -280,11 +293,13 @@ Decided 2026-12-15, replacing the planned marketplace.
 - **Image storage.** Images live on the server's own disk and are served by Caddy. The code reaches them through one small interface, so a later move to object storage changes one piece.
 - **Backups.** Daily, automatic, encrypted before leaving the server, stored at a second independent provider. They cover the database and the image folder. Kept in generations (daily for a week, weekly for a month, monthly for a year). Restores are tested on the test server.
   - Stage 0 may go live with only the owner's posts and no backup.
+  - Stage 0 backup (decided 2026-12-18): once a day, the owner's Mac copies the database from the server and keeps each copy for 30 days, on its encrypted disk. Images are left out, because the posts' images are in the owner's Obsidian vault. The privacy page says so. This does not meet the stage 1 gate: it runs only when the Mac is on, and is not at a second provider. See `docs/backups.md`.
   - The daily backup must be running **before accounts open** (stage 1). This is a hard gate.
   - Generations and tested restores follow soon after.
   - Before the forum wave, one trusted person holds a sealed copy of the access and backup keys.
 - **Email.** A European delivery service, reached over standard SMTP so the provider can be swapped by changing configuration. Open tracking and click tracking are switched off. Notification emails are thin: they say something happened and link to the site, and never carry private content. Opt-in emails carry an unsubscribe link. SPF, DKIM and DMARC records are set up with the domain. The provider is chosen at setup, after checking current terms.
 - **Code hosting.** GitHub to start, public from the first commit. Moving to, or mirroring on, another host (such as Codeberg) is open; the owner wants to research it. Secrets and private configuration never enter the repository. A stated private contact address for security reports.
+- **Security is not hand-made** (decided 2026-12-16). Sign-in, sessions, password storage, password reset, email confirmation tokens and protection against forms from other sites use Spring Security and Spring Session, not code written for this project. Backups use standard tools (such as `pg_dump` and an encrypting backup tool), not scripts of our own. The project's own code only builds the forms and emails around them.
 - **Architecture.** A modular monolith: one application, with sections by feature (accounts, posts, comments, moderation; later wiki, invites, messages). Sections use each other only through a small declared surface. Spring Modulith checks those borders in the test run, so a violation fails the build. No microservices.
 
 ## Working method
@@ -292,7 +307,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - **Test-driven.** For each feature the test is written first, then the code to pass it.
 - **Real database in tests.** Tests run against a real PostgreSQL in a container (Testcontainers).
 - **Access rule tests, complete.** For every page and action there are tests for three visitors (outsider, member, moderator), and each must see exactly what the "What is public" map says. A new page without such tests fails the automatic check.
-- **Small pull requests.** One feature or fix each, with a description of what and why, each reviewed and approved by the owner. A big change is a feature branch that collects small pull requests and then merges as a whole. Each wave of the build order is one such branch.
+- **Small pull requests.** One feature or fix each, with a description of what and why. Agents review and merge them once the tests pass (decided 2026-12-22, replacing approval of each one by the owner). GitHub refuses a merge into `main` without passing tests. A big change is a feature branch that collects small pull requests and then merges as a whole. Each wave of the build order is one such branch.
 - **Nothing reaches the server without the owner's approval.**
 - **Automatic dependency alerts** for security fixes in libraries.
 - **A short record of architecture decisions** in the repository, drawn from this file.
@@ -308,7 +323,7 @@ Decided 2026-12-15, replacing the planned marketplace.
 - Email delivery: free tier at this volume.
 - Test server: Azure credit until it ends.
 
-**Timeline.** No fixed deadlines. The owner works on this part-time, and the bottleneck is review time. Rough guesses: stage 0 in two to four weeks of part-time work, including the one-time setup; stage 1 in one to three months after that. The owner expects both to be ready sooner.
+**Timeline.** No fixed deadlines. The owner works on this part-time, and the bottleneck is the owner's time. Rough guesses: stage 0 in two to four weeks of part-time work, including the one-time setup; stage 1 in one to three months after that. The owner expects both to be ready sooner.
 
 **First steps, in order:**
 
@@ -323,9 +338,11 @@ The owner starts writing research notes now, in plain files, so that stage 0 lau
 
 ## Parked
 
-- Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country.
+- Legal form (for example a non-profit association) once money is real. Needs proper advice for the owner's country. It becomes pressing as soon as donations pay the owner (2026-12-16): income from the site has tax and registration consequences in Belgium, and the privacy page will then need to name who runs the site.
 - Whether profiles allow custom CSS (a security question).
-- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join.
+- rhizoma clothing (idea, 2026-12-16). Years from now, if the site does well, rhizoma might make and sell clothes of its own. Not decided. It would need to be squared with the charter (fashion as a creative act, not a commodity), with "no paid placement, for anyone including the owner", and with the money rules, and members would discuss it first.
+- "Worth reading" (idea, 2026-12-17), for the email and the journal. Once a month, the owner posts 5 to 8 links to pieces in fashion magazines and other publications, with one line each on why it matters. It is cheap to make, and it helps readers who feel the same fatigue at how much there is to read. It shows the owner's taste as an editor and sends readers to the magazines instead of replacing them. Plain links are not advertising, so it fits the charter as long as none is paid for or an affiliate link. Each issue can also start a forum discussion.
+- Generated member names (idea, 2026-12-11). When accounts arrive, members could be offered a name generated in the same sound as the anonymous commenters' names (two made-up words and a digit), as an option beside choosing their own. Not decided: the owner wants to discuss it with the first members once they join. The owner leans (2026-12-16) towards members choosing their own names.
 
 ## Still open
 

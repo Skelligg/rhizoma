@@ -99,12 +99,37 @@ class FrontPageTests {
 		assertThat(mvc.get().uri("/")).hasStatusOk().doesNotContainHeader("Set-Cookie");
 	}
 
+	/**
+	 * The front page names the site where other pages have "Home": the same quiet link, in the same
+	 * place, leading to the front page itself.
+	 */
+	@Test
+	void namesTheSiteWhereOtherPagesSayHome() {
+		assertThat(body("/")).contains("<a class=\"home-link\" href=\"/\">rhizoma</a>").doesNotContain(">Home</a>");
+	}
+
+	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void ownerSeesTheSiteNameOnTheFrontPage() {
+		assertThat(body("/")).contains("<a class=\"home-link\" href=\"/\">rhizoma</a>");
+	}
+
 	@Test
 	@WithMockUser(username = "owner", roles = "OWNER")
 	void ownerCanReadTheFrontPage() {
 		PostFixtures.published(jdbc, "newer", "The newer post", "b", Instant.parse("2026-02-20T09:00:00Z"));
 
 		assertThat(mvc.get().uri("/")).hasStatusOk().bodyText().contains("The newer post");
+	}
+
+	@Test
+	void describesTheSiteForLinkPreviews() {
+		assertThat(body("/")).contains("<meta name=\"description\" content=\"")
+			.contains("<meta property=\"og:title\" content=\"rhizoma\">")
+			.contains("<meta property=\"og:type\" content=\"website\">")
+			.contains("<meta property=\"og:url\" content=\"https://rhizoma.test/\">")
+			.contains("<meta property=\"og:site_name\" content=\"rhizoma\">")
+			.doesNotContain("og:image");
 	}
 
 	private String body(String uri) {
