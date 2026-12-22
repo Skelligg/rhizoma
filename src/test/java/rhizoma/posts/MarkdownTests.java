@@ -3,6 +3,8 @@ package rhizoma.posts;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MarkdownTests {
 
@@ -54,6 +56,33 @@ class MarkdownTests {
 			.doesNotContain("<img")
 			.contains("<a href=\"https://example.org/coat.jpg\" rel=\"nofollow noopener\">A coat</a>")
 			.contains("(example.org)");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "//cdn.example.com/a.jpg", "https://my_bucket.example.com/a.jpg",
+			"https://example.org/a|b.jpg", "HTTPS://example.org/a.jpg", "https:example.org/a.jpg",
+			"https://rhizoma.eu@example.org/a.jpg", "https://rhizoma.eu.example.org/a.jpg",
+			"/\\\\example.org/a.jpg", "\\\\\\\\example.org/a.jpg", "< //example.org/a.jpg>" })
+	void imageFromAnotherSiteIsNeverEmbeddedHoweverItsAddressIsWritten(String address) {
+		String post = "![A coat](" + address + ")";
+
+		assertThat(markdown.toHtml(post)).doesNotContain("<img").contains("<a href=").contains("A coat</a>");
+		assertThat(markdown.firstImage(post)).isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "/images/coat.jpg", "https://rhizoma.eu/images/coat.jpg",
+			"https://www.rhizoma.eu/images/coat.jpg" })
+	void imageFromThisSiteIsShownHoweverItsAddressIsWritten(String address) {
+		assertThat(markdown.toHtml("![A coat](" + address + ")")).contains("<img src=\"" + address + "\"");
+		assertThat(markdown.firstImage("![A coat](" + address + ")")).contains(address);
+	}
+
+	@Test
+	void unusualLinkToAnotherSiteAlsoShowsWhereItGoes() {
+		assertThat(markdown.toHtml("[a](//example.org/a) [b](https://my_shop.example.com/b)"))
+			.contains("(example.org)")
+			.contains("(my_shop.example.com)");
 	}
 
 	@Test

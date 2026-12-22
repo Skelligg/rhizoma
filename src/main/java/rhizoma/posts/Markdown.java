@@ -1,12 +1,12 @@
 package rhizoma.posts;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Code;
@@ -36,6 +36,18 @@ import org.springframework.stereotype.Component;
 class Markdown {
 
 	private static final Set<String> OWN_HOSTS = Set.of("rhizoma.eu", "www.rhizoma.eu");
+
+	/**
+	 * An address that names a host, read as forgivingly as browsers read it: http or https may be
+	 * left out, and a backslash counts as a slash. The host is group 1.
+	 */
+	private static final Pattern WITH_HOST = Pattern
+		.compile("(?i)(?:https?:)?[/\\\\]{2,}(?:[^/\\\\?#]*@)?([^/\\\\?#:]+).*", Pattern.DOTALL);
+
+	/** Spaces and control characters around an address, and line breaks inside it: browsers skip them. */
+	private static final Pattern SKIPPED = Pattern.compile("^[\\x00-\\x20]+|[\\t\\n\\r]");
+
+	private static final Pattern WITH_SCHEME = Pattern.compile("(?i)[a-z][a-z0-9+.-]*:.*", Pattern.DOTALL);
 
 	private final Parser parser = Parser.builder().postProcessor(new Video.Finder()).build();
 
@@ -82,7 +94,7 @@ class Markdown {
 			@Override
 			public void visit(Image image) {
 				String src = image.getDestination();
-				if (found[0] == null && outsideHost(src).isEmpty() && (src.startsWith("/") || src.startsWith("http"))) {
+				if (found[0] == null && onThisSite(src) && (src.startsWith("/") || src.startsWith("http"))) {
 					found[0] = src;
 				}
 			}
@@ -109,19 +121,24 @@ class Markdown {
 
 	/** The host of an address on another site, or empty for this site and for relative addresses. */
 	static Optional<String> outsideHost(String address) {
-		try {
-			URI uri = new URI(address);
-			String scheme = uri.getScheme();
-			String host = uri.getHost();
-			if (scheme == null || host == null || !Set.of("http", "https").contains(scheme.toLowerCase(Locale.ROOT))) {
-				return Optional.empty();
-			}
-			host = host.toLowerCase(Locale.ROOT);
-			return OWN_HOSTS.contains(host) ? Optional.empty() : Optional.of(host);
+		return host(address).filter(host -> !OWN_HOSTS.contains(host));
+	}
+
+	/**
+	 * Whether a picture at this address comes from this site: it is on one of the site's own hosts,
+	 * or names neither a host nor a scheme. Anything unclear counts as another site.
+	 */
+	private static boolean onThisSite(String address) {
+		Optional<String> host = host(address);
+		if (host.isPresent()) {
+			return OWN_HOSTS.contains(host.get());
 		}
-		catch (URISyntaxException ex) {
-			return Optional.empty();
-		}
+		return !WITH_SCHEME.matcher(SKIPPED.matcher(address).replaceAll("")).matches();
+	}
+
+	private static Optional<String> host(String address) {
+		Matcher matcher = WITH_HOST.matcher(SKIPPED.matcher(address).replaceAll(""));
+		return matcher.matches() ? Optional.of(matcher.group(1).toLowerCase(Locale.ROOT)) : Optional.empty();
 	}
 
 	private static final class LinkRenderer implements NodeRenderer {
@@ -165,7 +182,7 @@ class Markdown {
 			String src = context.urlSanitizer().sanitizeImageUrl(image.getDestination());
 			Optional<String> outside = outsideHost(src);
 			String alt = altText(image);
-			if (outside.isPresent()) {
+			if (!onThisSite(src)) {
 				openLink(image, src, image.getTitle(), true);
 				html.text(alt.isEmpty() ? src : alt);
 				closeLink(outside);
