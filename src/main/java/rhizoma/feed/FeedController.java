@@ -31,6 +31,10 @@ class FeedController {
 	/** An address on this site written from its root, such as src="/images/a.jpg". */
 	private static final Pattern SITE_ADDRESS = Pattern.compile("(src|href)=\"/(?!/)");
 
+	/** Characters XML does not allow even when escaped, such as the vertical tab some PDFs hold. */
+	private static final Pattern FORBIDDEN_IN_XML = Pattern
+		.compile("[^\\t\\n\\r\\x20-\\uD7FF\\uE000-\\uFFFD\\x{10000}-\\x{10FFFF}]");
+
 	private final Posts posts;
 
 	private final String site;
@@ -72,7 +76,7 @@ class FeedController {
 
 	/** Makes text safe to place between XML tags. */
 	private static String escape(String text) {
-		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+		return FORBIDDEN_IN_XML.matcher(text).replaceAll("").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 }
