@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Desk · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<h1>Desk</h1>
+		<ul>
+			<li><a th:href="@{/write/import}">Import a note from Obsidian</a></li>
+			<li><a th:href="@{/write/posts/new}">Write a new post</a></li>
+			<li><a th:href="@{/write/posts}">Posts</a></li>
+			<li><a th:href="@{/write/images}">Images</a></li>
+			<li><a th:href="@{/write/comments}">Comments</a></li>
+			<li><a th:href="@{/}">The site, with your tools</a></li>
+		</ul>
+		<form method="post" th:action="@{/logout}">
+			<p><button type="submit">Sign out</button></p>
+		</form>
+	</main>
+</body>
+</html>

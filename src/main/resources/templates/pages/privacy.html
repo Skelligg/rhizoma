@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Privacy · rhizoma</title>
+	<th:block th:replace="~{pages/preview :: tags('Privacy', 'What rhizoma keeps about its readers, and why.', '/privacy', 'website', null)}"></th:block>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<link rel="alternate" type="application/rss+xml" title="rhizoma" th:href="@{/feed.xml}">
+</head>
+<body>
+	<nav th:replace="~{owner/bar :: bar(null)}"></nav>
+	<a class="home-link" th:href="@{/}">Home</a>
+	<main>
+		<article class="post">
+			<h1>Privacy</h1>
+			<p class="meta">Last changed 22 December 2026</p>
+
+			<p>This is a personal site, run by one person, who decides what happens to the little it keeps.
+				Contact <a th:href="|mailto:${privacy.email()}|" th:text="${privacy.email()}">fl4@rhizoma.eu</a>
+				for any queries.</p>
+
+			<h2>Reading</h2>
+			<p>Reading the site sets no cookies and collects nothing about you. There are no analytics, no
+				adverts and nothing loaded from other sites. The server keeps no record of visits. If a request
+				fails, the server's error log may note the internet address it came from; that log is small
+				and is written over as it fills, usually within days.</p>
+			<p>A video in a post is only a link until you press it. Pressing it loads the player from YouTube,
+				and from then on YouTube's own privacy policy applies. A link to another site shows that site's
+				address in brackets, so you know where it leads.</p>
+
+			<h2>Comments</h2>
+			<p>When you send a comment, the site keeps what you wrote, when you wrote it, and a name that it
+				gives you.</p>
+			<p>It also sets one cookie in your browser, called <code>commenter</code>. It holds a random number
+				and nothing else, and the site stores only a one-way fingerprint of that number. The cookie lets
+				your later comments carry the same name. It is set only when you send a comment, never for
+				reading, and it lasts a year. Because the comments need it to work, the site does not show a
+				cookie banner.</p>
+			<p>To get a new name, delete this site's cookies in your browser. Your earlier comments stay, and
+				your next comment gets a new name.</p>
+			<p>To stop spam, the server counts how many comments each internet address sends. The count is
+				kept only in memory, for a short time, and is never stored. It counts sign-ups to the email
+				list and sign-in attempts in the same way.</p>
+			<p>A comment with a link in it waits until it is approved. The owner can delete any comment.
+				Comments stay on the site until they are deleted. To have yours deleted, write to the address
+				above and say which comment it is.</p>
+
+			<h2>Email</h2>
+			<p>If you leave your email address, the site keeps it, with the time you left
+				it, to send you new posts once the emails start. The first email asks you to confirm your
+				address, and nothing more is sent unless you do. Until you confirm, the address is kept, so the
+				confirmation can be sent once the emails start. Every email has a link to stop them, which
+				deletes your address and every email to it. Sent emails are deleted after a week. To have your
+				address deleted before then, write to the address above.</p>
+
+			<h2>Signing in</h2>
+			<p>Only the person who runs the site signs in. Opening the sign-in page sets a cookie called
+				<code>SESSION</code>, which holds a random number and is needed to sign in safely. It is
+				deleted when you close your browser.</p>
+
+			<h2>Backups</h2>
+			<p>Once a day, the site's database, which holds the comments and email addresses above, is copied
+				to the computer of the person who runs the site, whose disk is encrypted. Each copy is deleted
+				after 30 days, so anything deleted from the site is gone from the backups within 30 days.</p>
+
+			<h2>Why, and your rights</h2>
+			<p>The site keeps comments because you send them to be shown on the site. It keeps email
+				addresses because you ask for the emails. It counts comments, sign-ups and sign-in attempts
+				per address because it has a legitimate interest in keeping the site free of spam and safe from
+				break-ins.</p>
+			<p>You can ask what the site holds about you, and ask for it to be corrected or deleted. If you
+				think your data is being mishandled, you can complain to the data protection authority in
+				your country.</p>
+		</article>
+	</main>
+	<details th:replace="~{subscribers/fragments :: emailBox}"></details>
+</body>
+</html>

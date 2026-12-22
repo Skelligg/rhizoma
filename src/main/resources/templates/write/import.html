@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Import a note · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<p><a th:href="@{/write}">Desk</a></p>
+		<h1>Import a note</h1>
+		<p th:if="${problem}" class="notice" th:text="${problem}">Choose one note (its .md file) and the pictures it uses.</p>
+		<form method="post" enctype="multipart/form-data" th:action="@{/write/import}">
+			<p><label>The note and its pictures<br>
+				<input type="file" name="files" multiple required accept=".md,text/markdown,image/jpeg,image/png,image/gif"></label></p>
+			<p><button type="submit">Import</button></p>
+		</form>
+		<p class="meta">Choose the note's .md file in your Obsidian folder and the pictures it shows, all at once:
+			hold Cmd to choose several. The post arrives as a draft. Importing the same note again updates the post.</p>
+
+		<details class="help">
+			<summary>How a note becomes a post</summary>
+			<ul>
+				<li>The title is the note's name, or its <code>title</code> property.</li>
+				<li>Pictures in the note are uploaded, made at most 2000 pixels and cleaned of metadata.</li>
+				<li>A link to another note becomes a link if that note is a published post, and plain text if not.</li>
+				<li>Comments between <code>%%</code> marks are left out. Callouts become quotations, and highlights plain text.</li>
+			</ul>
+		</details>
+	</main>
+</body>
+</html>

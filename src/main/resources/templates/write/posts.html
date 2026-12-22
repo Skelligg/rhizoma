@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Posts · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<p><a th:href="@{/write}">Desk</a></p>
+		<h1>Posts</h1>
+		<p th:if="${message}" class="notice" th:text="${message}">Saved.</p>
+		<p><a th:href="@{/write/import}">Import a note from Obsidian</a> · <a th:href="@{/write/posts/new}">Write a new post</a></p>
+		<p th:if="${posts.isEmpty()}">No posts yet.</p>
+		<ul class="owner-list" th:unless="${posts.isEmpty()}">
+			<li th:each="post : ${posts}">
+				<a th:href="@{/write/posts/{id}/edit(id=${post.id()})}" th:text="${post.title()}">Title</a>
+				<span class="meta" th:text="${post.status()}">draft</span>
+				<a th:unless="${post.draft()}" class="meta" th:href="@{/posts/{slug}(slug=${post.slug()})}">view</a>
+			</li>
+		</ul>
+	</main>
+</body>
+</html>

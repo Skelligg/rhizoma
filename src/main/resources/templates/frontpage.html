@@ -4,12 +4,24 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>rhizoma</title>
+	<th:block th:replace="~{pages/preview :: tags('rhizoma', 'Writing on fashion as a creative act.', '/', 'website', null)}"></th:block>
 	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<link rel="alternate" type="application/rss+xml" title="rhizoma" th:href="@{/feed.xml}">
 </head>
 <body>
+	<nav th:replace="~{owner/bar :: bar(null)}"></nav>
+	<!--/* Where other pages have "Home", the front page names the site. Only this page links to About. */-->
+	<a class="home-link" th:href="@{/}">rhizoma</a>
+	<a class="home-link" th:href="@{/about}">About</a>
 	<main>
-		<h1>rhizoma</h1>
-		<p>Fashion as a creative act.</p>
+		<p th:if="${posts.isEmpty()}">Nothing published yet.</p>
+		<!--/* Only the titles, newest first. */-->
+		<ul class="index" th:unless="${posts.isEmpty()}">
+			<li th:each="post : ${posts}">
+				<a th:href="@{/posts/{slug}(slug=${post.slug()})}" th:text="${post.title()}">Title</a>
+			</li>
+		</ul>
 	</main>
+	<details th:replace="~{subscribers/fragments :: emailBox}"></details>
 </body>
 </html>

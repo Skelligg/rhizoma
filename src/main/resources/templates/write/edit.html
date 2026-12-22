@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title th:text="${post == null ? 'New post · rhizoma' : 'Editing ' + post.title() + ' · rhizoma'}">New post · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<script th:src="@{/js/editor.js}" defer></script>
+</head>
+<body>
+	<main class="form">
+		<p><a th:href="@{/write/posts}">All posts</a></p>
+		<h1 th:text="${post == null ? 'New post' : 'Editing'}">New post</h1>
+		<p th:if="${message}" class="notice" th:text="${message}">Saved.</p>
+		<ul th:unless="${problems.isEmpty()}" class="notice">
+			<li th:each="problem : ${problems}" th:text="${problem}">The post needs a title.</li>
+		</ul>
+		<p th:if="${post != null}" class="meta">
+			<span th:if="${post.draft()}">A draft: only you can see it.</span>
+			<span th:unless="${post.draft()}">Published. <a th:href="@{/posts/{slug}(slug=${post.slug()})}">See it on the site</a>.</span>
+		</p>
+
+		<section th:if="${preview != null}" class="preview">
+			<h2>Preview</h2>
+			<article class="post">
+				<h1 th:text="${form.title()}">Title</h1>
+				<!--/* Produced by Markdown.toHtml, which escapes any HTML the author wrote. */-->
+				<div class="post-body" th:utext="${preview}">Body</div>
+			</article>
+		</section>
+
+		<form method="post" th:action="${post == null} ? @{/write/posts} : @{/write/posts/{id}(id=${post.id()})}">
+			<p><label>Title<br><input type="text" name="title" th:value="${form.title()}" required></label></p>
+			<p><label>Address<br><input type="text" name="slug" th:value="${form.slug()}" placeholder="made from the title when left empty"></label>
+				<br><small>The post's address is /posts/ followed by this. Changing it on a published post breaks links to it.</small></p>
+			<p><label>Writing, in Markdown<br><textarea name="body" rows="24" th:text="${form.body()}"></textarea></label></p>
+			<!--/* Shown by editor.js, which uploads the chosen image and puts it where the cursor is.
+			       Without scripts the link to the images page below does the same job. */-->
+			<p class="add-image" hidden th:attr="data-upload=@{/write/images/add}">
+				<button type="button">Add an image</button>
+				<input type="file" accept="image/jpeg,image/png,image/gif" hidden>
+				<span class="meta" role="status"></span>
+			</p>
+			<p class="buttons">
+				<button type="submit" name="action" value="preview">Preview</button>
+				<button th:if="${post == null}" type="submit" name="action" value="draft">Save as draft</button>
+				<button th:if="${post != null}" type="submit" name="action" value="save">Save</button>
+				<button th:if="${post == null or post.draft()}" type="submit" name="action" value="publish">Publish</button>
+				<button th:if="${post != null and !post.draft()}" type="submit" name="action" value="unpublish">Take off the site</button>
+			</p>
+		</form>
+		<p th:if="${post != null}"><a th:href="@{/write/posts/{id}/delete(id=${post.id()})}">Delete this post</a></p>
+
+		<p class="images-link"><a th:href="@{/write/images}" target="_blank">Upload an image</a> (opens in a new tab, so nothing here is lost)</p>
+
+		<details class="help">
+			<summary>Markdown in short</summary>
+			<pre>*italic*   **bold**   [a link](https://example.org)
+## A heading
+- a list item
+&gt; a quotation
+![what the image shows](/images/name.jpg)</pre>
+		</details>
+	</main>
+</body>
+</html>

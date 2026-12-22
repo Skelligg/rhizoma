@@ -2,10 +2,19 @@
 # Run from the repository root:
 #   docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build
 # Copy deploy/.env.example to deploy/.env first and fill it in. deploy/.env is never committed.
+
+# Logs are kept small and written over as they fill: they may note the address of a failed request.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '5m'
+    max-file: '2'
+
 services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
     ports:
       - '80:80'
       - '443:443'
@@ -22,12 +31,34 @@ services:
     build:
       context: ..
     restart: unless-stopped
+    logging: *logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rhizoma
       SPRING_DATASOURCE_USERNAME: rhizoma
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      RHIZOMA_OWNER_USERNAME: ${OWNER_USERNAME:?set OWNER_USERNAME in deploy/.env}
+      RHIZOMA_OWNER_PASSWORD: ${OWNER_PASSWORD:?set OWNER_PASSWORD in deploy/.env}
+      RHIZOMA_OWNER_LOGINATTEMPTS: ${OWNER_LOGIN_ATTEMPTS:?set OWNER_LOGIN_ATTEMPTS in deploy/.env}
+      RHIZOMA_OWNER_LOGINWINDOW: ${OWNER_LOGIN_WINDOW:?set OWNER_LOGIN_WINDOW in deploy/.env}
+      RHIZOMA_COMMENTS_PERADDRESS: ${COMMENTS_PER_ADDRESS:?set COMMENTS_PER_ADDRESS in deploy/.env}
+      RHIZOMA_COMMENTS_WINDOW: ${COMMENTS_WINDOW:?set COMMENTS_WINDOW in deploy/.env}
+      RHIZOMA_COMMENTS_MINSECONDS: ${COMMENTS_MIN_SECONDS:?set COMMENTS_MIN_SECONDS in deploy/.env}
+      RHIZOMA_SUBSCRIBERS_PERADDRESS: ${SUBSCRIBERS_PER_ADDRESS:?set SUBSCRIBERS_PER_ADDRESS in deploy/.env}
+      RHIZOMA_SUBSCRIBERS_WINDOW: ${SUBSCRIBERS_WINDOW:?set SUBSCRIBERS_WINDOW in deploy/.env}
+      RHIZOMA_SITEURL: https://${SITE_ADDRESS}
+      RHIZOMA_PRIVACY_EMAIL: ${PRIVACY_EMAIL:?set PRIVACY_EMAIL in deploy/.env}
+      RHIZOMA_MAIL_FROM: ${MAIL_FROM:-rhizoma <hello@rhizoma.eu>}
+      # Until these are set, emails wait in the outbox table and nothing is sent.
+      SPRING_MAIL_HOST: ${MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: 'true'
+      RHIZOMA_IMAGES_DIRECTORY: /data/images
       # The application sits behind Caddy and trusts the address and scheme Caddy passes on.
       SERVER_FORWARD_HEADERS_STRATEGY: native
+    volumes:
+      - images-data:/data/images
     depends_on:
       postgres:
         condition: service_healthy
@@ -35,6 +66,7 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: rhizoma
       POSTGRES_USER: rhizoma
@@ -51,3 +83,4 @@ volumes:
   caddy-data:
   caddy-config:
   postgres-data:
+  images-data:

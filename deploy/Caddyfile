@@ -4,7 +4,7 @@
 	encode zstd gzip
 
 	# The application's health check is for use inside the server only.
-	respond /actuator/* 404
+	respond /actuator* 404
 
 	reverse_proxy app:8080
 }
