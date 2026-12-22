@@ -4,7 +4,7 @@ An independent community site for fashion as a creative act.
 
 rhizoma is small, slow and self-hosted. It carries no advertising and no trackers, and nothing buys entry or standing. The code is open so that members can check how the site works, and so that others can run their own.
 
-The project is at its beginning. What exists so far is the skeleton of the application.
+The site is built in stages. What exists so far is stage 0: a blog with one author, anonymous comments, an RSS feed and email sign-up. Accounts and the forum come next.
 
 ## Documents
 
@@ -19,6 +19,8 @@ You need Java 21 or newer (the build downloads Java 25 itself) and Docker.
 ./gradlew test       # run the tests
 ./gradlew bootRun    # run the site at http://localhost:8080
 ```
+
+Before the first `bootRun`, copy `application-private.properties.example` to `application-private.properties` and fill it in. It holds the owner's password and the anti-abuse limits, and is never committed. The owner signs in at `/login`.
 
 To run the full stack as it runs on a server, with Caddy in front:
 
