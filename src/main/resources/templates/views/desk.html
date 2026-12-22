@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Views · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main class="form">
+		<p><a th:href="@{/write}">Desk</a></p>
+		<h1>Views</h1>
+		<table class="numbers">
+			<thead>
+				<tr><th scope="col">Page</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">Total</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="row : ${rows}">
+					<th scope="row"><a th:href="${row.slug() == null} ? @{/} : @{/posts/{slug}(slug=${row.slug()})}" th:text="${row.title()}">On seams</a></th>
+					<td th:text="${row.today()}">1</td>
+					<td th:text="${row.week()}">10</td>
+					<td th:text="${row.month()}">100</td>
+					<td th:text="${row.total()}">1000</td>
+				</tr>
+			</tbody>
+		</table>
+		<p class="meta">How often each page was opened. One person who opens a page twice counts as two. Your own visits while signed in and bots that say they are bots are left out.</p>
+	</main>
+</body>
+</html>
