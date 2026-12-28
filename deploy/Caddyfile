@@ -8,3 +8,8 @@
 
 	reverse_proxy app:8080
 }
+
+# Readers who type www in front of the address are sent to the address without it.
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
