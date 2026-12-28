@@ -9,7 +9,7 @@
 </head>
 <body>
 	<main class="form">
-		<p><a th:href="@{/write}">Desk</a></p>
+		<a class="home-link" th:href="@{/write}">Desk</a>
 		<h1>Import a note</h1>
 		<p th:if="${problem}" class="notice" th:text="${problem}">Choose one note (its .md file) and the pictures it uses.</p>
 		<form method="post" enctype="multipart/form-data" th:action="@{/write/import}">

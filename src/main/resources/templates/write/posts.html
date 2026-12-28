@@ -9,7 +9,7 @@
 </head>
 <body>
 	<main class="form">
-		<p><a th:href="@{/write}">Desk</a></p>
+		<a class="home-link" th:href="@{/write}">Desk</a>
 		<h1>Posts</h1>
 		<p th:if="${message}" class="notice" th:text="${message}">Saved.</p>
 		<p><a th:href="@{/write/import}">Import a note from Obsidian</a> · <a th:href="@{/write/posts/new}">Write a new post</a></p>

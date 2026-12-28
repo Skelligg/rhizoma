@@ -14,7 +14,7 @@
 	<main>
 		<article class="post">
 			<h1>Privacy</h1>
-			<p class="meta">Last changed 22 December 2026</p>
+			<p class="meta">Last changed 28 December 2026</p>
 
 			<p>This is a personal site, run by one person, who decides what happens to the little it keeps.
 				Contact <a th:href="|mailto:${privacy.email()}|" th:text="${privacy.email()}">fl4@rhizoma.eu</a>
@@ -51,7 +51,7 @@
 
 			<h2>Email</h2>
 			<p>If you leave your email address, the site keeps it, with the time you left
-				it, to send you new posts once the emails start. The first email asks you to confirm your
+				it, to send you new posts and to tell you when the forum opens, once the emails start. The first email asks you to confirm your
 				address, and nothing more is sent unless you do. Until you confirm, the address is kept, so the
 				confirmation can be sent once the emails start. Every email has a link to stop them, which
 				deletes your address and every email to it. Sent emails are deleted after a week. To have your
@@ -61,6 +61,10 @@
 			<p>Only the person who runs the site signs in. Opening the sign-in page sets a cookie called
 				<code>SESSION</code>, which holds a random number and is needed to sign in safely. It is
 				deleted when you close your browser.</p>
+
+			<h2>Where it is kept</h2>
+			<p>The site and its database run on a server in the European Union, rented from the hosting
+				company netcup.</p>
 
 			<h2>Backups</h2>
 			<p>Once a day, the site's database, which holds the comments and email addresses above, is copied

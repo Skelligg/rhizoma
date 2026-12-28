@@ -10,7 +10,7 @@
 </head>
 <body>
 	<main class="form">
-		<p><a th:href="@{/write/posts}">All posts</a></p>
+		<a class="home-link" th:href="@{/write/posts}">All posts</a>
 		<h1 th:text="${post == null ? 'New post' : 'Editing'}">New post</h1>
 		<p th:if="${message}" class="notice" th:text="${message}">Saved.</p>
 		<ul th:unless="${problems.isEmpty()}" class="notice">

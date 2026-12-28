@@ -123,6 +123,18 @@ class PrivacyPageTests {
 	}
 
 	@Test
+	void saysEmailsAreForNewPostsAndTheForumOpening() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.containsIgnoringWhitespaces("to send you new posts and to tell you when the forum opens");
+	}
+
+	@Test
+	void namesTheHostingCompany() {
+		assertThat(mvc.get().uri("/privacy")).bodyText()
+			.containsIgnoringWhitespaces("a server in the European Union, rented from the hosting company netcup");
+	}
+
+	@Test
 	void describesItselfForLinkPreviews() {
 		assertThat(mvc.get().uri("/privacy")).bodyText()
 			.contains("<meta name=\"description\" content=\"")

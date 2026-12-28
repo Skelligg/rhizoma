@@ -50,12 +50,12 @@ footer a {
 	margin-right: 1em;
 }
 
-/* The front page: one link per line, newest at the top. */
+/* The front page: one link per line, newest at the top. 24px on a phone, 28px on a laptop. */
 .index {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	font-size: clamp(21px, 16px + 2.5vw, 30px);
+	font-size: clamp(24px, 22px + 0.5vw, 28px);
 	line-height: 1.2;
 }
 
@@ -72,9 +72,9 @@ footer a {
 	max-width: max(36em, calc(50vw - 1.25em));
 }
 
-/* A post's title is the same size and weight as its link on the front page. */
-.post h1 {
-	font-size: clamp(21px, 16px + 2.5vw, 30px);
+/* Every page's title, a post's included, is the size and weight of a link on the front page. */
+main h1 {
+	font-size: clamp(24px, 22px + 0.5vw, 28px);
 	font-weight: normal;
 	line-height: 1.2;
 	margin: 0 0 0.3em;
@@ -86,7 +86,8 @@ footer a {
 }
 
 .post h2,
-.comments h2 {
+.comments h2,
+.form h2 {
 	font-size: 1.2em;
 }
 
@@ -117,11 +118,11 @@ footer a {
 }
 
 /*
- * The article text is larger than the rest of the page, for long reading: 18px on a phone,
- * growing to 20px on a wide screen. Home, the date and the comments keep the smaller size.
+ * The article text is 18px on every screen, for long reading. On a phone that is larger than
+ * the date and the comments.
  */
 .post-body {
-	font-size: clamp(18px, 16.5px + 0.35vw, 20px);
+	font-size: 18px;
 }
 
 .post-body img {
@@ -158,6 +159,45 @@ button {
 .notice {
 	border: 1px solid var(--rule);
 	padding: 0.4em 0.6em;
+}
+
+/* The owner's desk: plain links, and "Posts", which opens its own links below it. */
+.desk,
+.desk ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.desk li {
+	margin-bottom: 0.4em;
+}
+
+.desk ul {
+	padding: 0.4em 0 0.2em 1.2em;
+}
+
+.desk summary {
+	display: inline-block;
+	color: #0000ee;
+	text-decoration: underline;
+	cursor: pointer;
+	list-style: none;
+}
+
+.desk summary::-webkit-details-marker {
+	display: none;
+}
+
+/* An arrow shows that "Posts" opens here, while the other links lead to a page. */
+.desk summary::after {
+	content: " ▾";
+	display: inline-block;
+	margin-left: 0.3em;
+}
+
+.desk details[open] summary::after {
+	content: " ▴";
 }
 
 .owner-list {
@@ -425,10 +465,9 @@ button {
 	margin-top: 0.5em;
 }
 
-/* On a phone: a smaller link, and a smaller box in the middle of the screen. */
+/* On a phone: the link closer to the corner, and the box in the middle of the screen. */
 @media (max-width: 40em) {
 	.email summary {
-		font-size: 0.75em;
 		right: 0.9em;
 		bottom: 0.75em;
 	}
