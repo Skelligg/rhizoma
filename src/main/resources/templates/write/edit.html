@@ -36,7 +36,7 @@
 				<br><small>The post's address is /posts/ followed by this. Changing it on a published post breaks links to it.</small></p>
 			<p><label>Writing, in Markdown<br><textarea name="body" rows="24" th:text="${form.body()}"></textarea></label></p>
 			<!--/* Shown by editor.js, which uploads the chosen image and puts it where the cursor is.
-			       Without scripts the link to the images page below does the same job. */-->
+			       Without scripts, importing a note from Obsidian brings its images along. */-->
 			<p class="add-image" hidden th:attr="data-upload=@{/write/images/add}">
 				<button type="button">Add an image</button>
 				<input type="file" accept="image/jpeg,image/png,image/gif" hidden>
@@ -51,8 +51,6 @@
 			</p>
 		</form>
 		<p th:if="${post != null}"><a th:href="@{/write/posts/{id}/delete(id=${post.id()})}">Delete this post</a></p>
-
-		<p class="images-link"><a th:href="@{/write/images}" target="_blank">Upload an image</a> (opens in a new tab, so nothing here is lost)</p>
 
 		<details class="help">
 			<summary>Markdown in short</summary>

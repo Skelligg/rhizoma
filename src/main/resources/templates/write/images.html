@@ -12,25 +12,37 @@
 		<a class="home-link" th:href="@{/write}">Desk</a>
 		<h1>Images</h1>
 		<p th:if="${message}" class="notice" th:text="${message}">Uploaded.</p>
-		<p th:if="${problem}" class="notice" th:text="${problem}">That file is not an image.</p>
-		<form method="post" enctype="multipart/form-data" th:action="@{/write/images}">
-			<p><label>Upload a JPEG, PNG or GIF<br><input type="file" name="file" accept="image/jpeg,image/png,image/gif" required></label></p>
-			<p><button type="submit">Upload</button></p>
-			<p class="meta">Images are made at most 2000 pixels on their longest side, and their metadata (such as where a photo was taken) is removed.</p>
-		</form>
-		<p th:if="${images.isEmpty()}">No images yet.</p>
-		<ul class="images" th:unless="${images.isEmpty()}">
-			<li th:each="image : ${images}">
-				<img th:src="@{/images/{name}(name=${image.fileName()})}" alt="" loading="lazy">
-				<div>
-					<code th:text="${image.markdown()}">![](/images/name.jpg)</code>
-					<p class="meta" th:text="|${image.originalName()}, ${image.width()} × ${image.height()}|">photo.jpg, 2000 × 1000</p>
-					<form method="post" th:action="@{/write/images/{name}/delete(name=${image.fileName()})}">
-						<button type="submit">Delete</button>
-					</form>
-				</div>
-			</li>
-		</ul>
+		<p th:if="${unused.isEmpty() and used.isEmpty()}">No images yet.</p>
+		<details class="fold" open th:unless="${unused.isEmpty()}">
+			<summary th:text="|Not in any post (${unused.size()})|">Not in any post (1)</summary>
+			<ul class="rows images">
+				<th:block th:each="image : ${unused}"><li th:replace="~{write/images :: row(${image})}"></li></th:block>
+			</ul>
+		</details>
+		<details class="fold" open th:unless="${used.isEmpty()}">
+			<summary th:text="|In posts (${used.size()})|">In posts (2)</summary>
+			<ul class="rows images">
+				<th:block th:each="image : ${used}"><li th:replace="~{write/images :: row(${image})}"></li></th:block>
+			</ul>
+		</details>
 	</main>
+
+	<!--/* One image: the picture, the posts that show it, and a quiet line about the upload. */-->
+	<th:block th:if="${false}">
+	<li th:fragment="row(image)">
+		<img th:src="@{/images/{name}(name=${image.fileName()})}" alt="" loading="lazy">
+		<div>
+			<p th:each="use : ${image.posts()}"><a th:href="@{${use.editAddress()}}" th:text="${use.title()}">On seams</a><th:block th:if="${use.draft()}"> (draft)</th:block></p>
+			<div class="meta quiet-line">
+				<span th:text="${image.originalName()}">photo.jpg</span> ·
+				<span th:text="${ownerHandle}">fl4</span> ·
+				<span th:text="${image.date()}">1 January 2026</span> ·
+				<form method="post" th:action="@{/write/images/{name}/delete(name=${image.fileName()})}">
+					<button type="submit">Delete</button>
+				</form>
+			</div>
+		</div>
+	</li>
+	</th:block>
 </body>
 </html>

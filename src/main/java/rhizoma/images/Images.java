@@ -31,11 +31,6 @@ class Images {
 
 	/** An uploaded image as the owner's page lists it. */
 	record StoredImage(String fileName, String originalName, int width, int height, Instant createdAt) {
-
-		public String markdown() {
-			return "![](/images/" + fileName + ")";
-		}
-
 	}
 
 	private final JdbcClient jdbc;

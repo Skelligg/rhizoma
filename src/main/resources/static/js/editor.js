@@ -1,6 +1,6 @@
 // The "Add an image" button in the editor. It uploads the chosen image and puts its Markdown
 // where the cursor is, with the description selected so it can be typed over.
-// Without this script the button stays hidden and the link to the images page does the job.
+// Without this script the button stays hidden, and images come with a note imported from Obsidian.
 document.addEventListener('DOMContentLoaded', function () {
 	var box = document.querySelector('.add-image[data-upload]');
 	var form = box && box.closest('form');
@@ -12,8 +12,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	var picker = box.querySelector('input[type="file"]');
 	var status = box.querySelector('[role="status"]');
 	box.hidden = false;
-	var link = document.querySelector('.images-link');
-	if (link) link.hidden = true;
 
 	button.addEventListener('click', function () {
 		picker.click();

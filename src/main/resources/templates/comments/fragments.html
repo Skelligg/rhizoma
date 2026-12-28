@@ -61,16 +61,16 @@
 		th:style="${commenterColour != null} ? |color: ${commenterColour}|">zvarok pselyx</b>.</p>
 </div>
 
-<!--/* A comment on the owner's comments desk. */-->
-	<li th:fragment="row(comment, waiting)">
-	<p class="meta">
-		<b th:text="${comment.name()}" th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</b>, <span th:text="${comment.date()}">5 March 2026</span>,
-		on <a th:href="@{/posts/{slug}(slug=${comment.postSlug()})}" th:text="${comment.postTitle()}">On seams</a>
-	</p>
+<!--/* A comment on the owner's comments desk: the words first, then one quiet line about them.
+       The commenter's name keeps its colour, the only one on the page. */-->
+<li th:fragment="row(comment, waiting)">
 	<p class="comment-body" th:text="${comment.body()}">The comment.</p>
-	<div class="owner-actions">
+	<div class="meta quiet-line">
+		<span th:text="${comment.name()}" th:style="${comment.colour() != null} ? |color: ${comment.colour()}|">zvarok pselyx</span> ·
+		<span th:text="${comment.date()}">5 March 2026</span> ·
+		<a th:href="@{/posts/{slug}(slug=${comment.postSlug()})}" th:text="${comment.postTitle()}">On seams</a> ·
 		<form th:if="${waiting}" method="post" th:action="@{/write/comments/{id}/approve(id=${comment.id()})}">
-			<button type="submit">Approve</button>
+			<button type="submit">Approve</button> ·
 		</form>
 		<form method="post" th:action="@{/write/comments/{id}/delete(id=${comment.id()})}">
 			<button type="submit">Delete</button>

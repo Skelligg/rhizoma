@@ -200,12 +200,71 @@ button {
 	content: " ▴";
 }
 
-.owner-list {
-	padding-left: 1.2em;
+/*
+ * The owner's lists use one text size and one weight: black for the words, small and grey for
+ * everything about them, and space between rows.
+ */
+.fold {
+	margin-top: 1.75em;
 }
 
-.owner-list li {
-	margin-bottom: 0.4em;
+.fold > summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+	display: none;
+}
+
+.fold > summary::after {
+	content: " ▾";
+	color: var(--quiet);
+}
+
+.fold[open] > summary::after {
+	content: " ▴";
+}
+
+.rows {
+	list-style: none;
+	margin: 0.6em 0 0;
+	padding: 0;
+}
+
+.rows li {
+	margin-bottom: 1.1em;
+	overflow-wrap: anywhere;
+}
+
+/* Comments, the one numbered list here, run over several lines and need more room between them. */
+ol.rows li {
+	margin-bottom: 2em;
+}
+
+.rows p {
+	margin: 0;
+}
+
+.rows .meta {
+	margin-top: 0.15em;
+}
+
+.rows .meta a,
+.quiet-line button {
+	color: var(--quiet);
+}
+
+.quiet-line form {
+	display: inline;
+}
+
+.quiet-line button {
+	background: none;
+	border: 0;
+	padding: 0;
+	text-decoration: underline;
+	cursor: pointer;
 }
 
 .preview {
@@ -218,25 +277,16 @@ button {
 	margin-right: 0.5em;
 }
 
-.images {
-	list-style: none;
-	padding: 0;
-}
-
 .images li {
 	display: flex;
 	gap: 1em;
-	margin-bottom: 1.5em;
 	align-items: flex-start;
 }
 
 .images img {
-	width: 8em;
+	flex: none;
+	width: 6em;
 	height: auto;
-}
-
-.images code {
-	word-break: break-all;
 }
 
 /* A video waits as a link until it is clicked, then becomes the player. */
@@ -490,22 +540,43 @@ textarea {
 	font-size: max(16px, 1em);
 }
 
-/* The owner's table of views. */
+/* The owner's table of views: figures line up, and only the headings are small and grey. */
 .numbers {
 	border-collapse: collapse;
 	width: 100%;
+	margin-top: 1.5em;
+	font-variant-numeric: tabular-nums;
 }
 
 .numbers th,
 .numbers td {
-	padding: 0.3em 0 0.3em 0.8em;
+	padding: 0.35em 0 0.35em 1em;
+	font-weight: normal;
 	text-align: right;
 	vertical-align: top;
+}
+
+.numbers thead th {
+	padding-top: 0;
+	color: var(--quiet);
+	font-size: 0.9em;
+	white-space: nowrap;
 }
 
 .numbers th:first-child {
 	padding-left: 0;
 	text-align: left;
-	font-weight: normal;
 	overflow-wrap: anywhere;
+}
+
+.numbers-note {
+	margin-top: 1em;
+}
+
+/* On a phone the columns move closer together, so titles keep some room. */
+@media (max-width: 40em) {
+	.numbers th,
+	.numbers td {
+		padding-left: 0.6em;
+	}
 }

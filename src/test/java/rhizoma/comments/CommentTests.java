@@ -511,6 +511,26 @@ class CommentTests {
 	}
 
 	@Test
+	void theCommentsDeskSeparatesWaitingCommentsAndKeepsNameColours() {
+		comment("1.1.1.1", null, "See this: https://example.org");
+		comment("2.2.2.2", null, "A plain comment here.");
+
+		assertThat(mvc.get().uri("/write/comments").with(owner())).bodyText()
+			.containsSubsequence("Waiting for approval (1)</summary>", "See this: https://example.org", "Approve",
+					"</details>", "Published</summary>", "A plain comment here.", "Delete", "</details>")
+			.contains("<span style=\"color: ");
+	}
+
+	@Test
+	void theCommentsDeskShowsNoWaitingListWhenNothingWaits() {
+		comment("1.1.1.1", null, "A plain comment here.");
+
+		assertThat(mvc.get().uri("/write/comments").with(owner())).bodyText()
+			.contains("A plain comment here.")
+			.doesNotContain("Waiting for approval");
+	}
+
+	@Test
 	void ownerSeesHeldCommentsOnThePostPage() {
 		comment("1.1.1.1", null, "See this: https://example.org");
 

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 
 import rhizoma.images.ImageProcessor.Refused;
 
-/** What other sections may do with images: store an upload, as the images page does. */
+/** What other sections may do with images: store an upload, as the editor does. */
 @Service
 public class ImageStore {
 
