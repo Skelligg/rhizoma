@@ -11,7 +11,7 @@ The decisions in this file describe the destination. The site is built in waves,
 **Stage 0: a pure blog.**
 
 - The owner is the only poster and holds the only login. Research notes go here; YouTube videos drive traffic to the site and can be shared on it.
-- Posts in Markdown with images and click-to-load video.
+- Posts in Markdown with images and click-to-load video. Images are uploaded only as part of a post, with the button in the editor or with an imported note. The images page only shows them, with the posts that use each one, so the owner can delete those no longer needed (decided 2026-12-28).
 - No accounts and no invite links.
 - **Anonymous comments** (decided on 2026-12-10, replacing "no comments"), so posts do not go out into a void while accounts are built:
   - Anyone can comment. Commenters do not type a name: the site gives them one.

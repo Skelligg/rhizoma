@@ -30,8 +30,8 @@ class WritingController {
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 		.withZone(BELGIUM);
 
-	/** A line in the owner's list of posts. */
-	record Row(long id, String title, String slug, String status, boolean draft) {
+	/** A line in the owner's list of posts. A draft has no date. */
+	record Row(long id, String title, String slug, String date, boolean draft) {
 	}
 
 	private final PostEditor editor;
@@ -48,9 +48,10 @@ class WritingController {
 		List<Row> rows = editor.all()
 			.stream()
 			.map(post -> new Row(post.id(), post.title(), post.slug(),
-					post.isDraft() ? "draft" : "published " + DATE.format(post.publishedAt()), post.isDraft()))
+					post.isDraft() ? null : DATE.format(post.publishedAt()), post.isDraft()))
 			.toList();
-		model.addAttribute("posts", rows);
+		model.addAttribute("published", rows.stream().filter(row -> !row.draft()).toList());
+		model.addAttribute("drafts", rows.stream().filter(Row::draft).toList());
 		return "write/posts";
 	}
 

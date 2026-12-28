@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import javax.imageio.ImageIO;
 
@@ -25,6 +26,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import rhizoma.TestcontainersConfiguration;
+import rhizoma.posts.PostFixtures;
 
 /**
  * The owner uploads images for posts. Every upload is resized and re-encoded on the server,
@@ -45,6 +47,7 @@ class ImageTests {
 	@AfterEach
 	void noImages() {
 		jdbc.sql("delete from image").update();
+		jdbc.sql("delete from post").update();
 	}
 
 	// Outsiders
@@ -52,15 +55,6 @@ class ImageTests {
 	@Test
 	void outsiderCannotSeeTheImagesPage() {
 		assertThat(mvc.get().uri("/write/images")).hasStatus3xxRedirection().redirectedUrl().endsWith("/login");
-	}
-
-	@Test
-	void outsiderCannotUpload() {
-		assertThat(mvc.post().uri("/write/images").multipart().file(file("a.jpg", TestImages.jpeg(10, 10))).with(csrf()))
-			.hasStatus3xxRedirection()
-			.redirectedUrl()
-			.endsWith("/login");
-		assertThat(count()).isZero();
 	}
 
 	@Test
@@ -96,15 +90,39 @@ class ImageTests {
 
 	@Test
 	@WithMockUser(roles = "OWNER")
-	void uploadShowsTheMarkdownToPaste() {
-		MvcTestResult result = mvc.post().uri("/write/images").multipart().file(file("coat.jpg", TestImages.jpeg(10, 10)))
-			.with(csrf()).exchange();
+	void imagesPageShowsWhichPostsUseAnImage() {
+		String name = upload(TestImages.jpeg(10, 10));
+		PostFixtures.published(jdbc, "on-seams", "On seams", "![a coat](/images/" + name + ")",
+				Instant.parse("2026-01-01T09:00:00Z"));
+		PostFixtures.draft(jdbc, "on-wax", "On wax", "![a coat](/images/" + name + ")");
+		PostFixtures.draft(jdbc, "no-picture", "No picture", "Only words.");
 
-		assertThat(result).hasStatus3xxRedirection();
 		assertThat(mvc.get().uri("/write/images")).hasStatusOk()
 			.bodyText()
-			.contains("![](/images/" + onlyName() + ")")
-			.contains("coat.jpg");
+			.containsSubsequence("In posts (1)</summary>", "/images/" + name, "photo.jpg", "fl4", "Delete")
+			.contains("/write/posts/" + postId("on-seams") + "/edit\">On seams</a>")
+			.contains("/write/posts/" + postId("on-wax") + "/edit\">On wax</a> (draft)")
+			.doesNotContain("No picture")
+			.doesNotContain("Not in any post");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void imagesPageShowsWhichImagesNoPostUses() {
+		String name = upload(TestImages.jpeg(10, 10));
+
+		assertThat(mvc.get().uri("/write/images")).bodyText()
+			.containsSubsequence("Not in any post (1)</summary>", "/images/" + name, "photo.jpg", "Delete")
+			.doesNotContain("In posts (");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void imagesPageOffersNoUpload() {
+		assertThat(mvc.get().uri("/write/images")).bodyText().doesNotContain("type=\"file\"");
+		assertThat(mvc.post().uri("/write/images").multipart().file(file("coat.jpg", TestImages.jpeg(10, 10))).with(csrf()))
+			.hasStatus(405);
+		assertThat(count()).isZero();
 	}
 
 	@Test
@@ -182,16 +200,6 @@ class ImageTests {
 
 	@Test
 	@WithMockUser(roles = "OWNER")
-	void somethingThatIsNotAnImageIsRefused() {
-		assertThat(mvc.post().uri("/write/images").multipart().file(file("notes.txt", "hello".getBytes())).with(csrf()))
-			.hasStatusOk()
-			.bodyText()
-			.contains("JPEG, PNG or GIF");
-		assertThat(count()).isZero();
-	}
-
-	@Test
-	@WithMockUser(roles = "OWNER")
 	void deletingRemovesTheImage() {
 		String name = upload(TestImages.jpeg(10, 10));
 
@@ -201,14 +209,18 @@ class ImageTests {
 	}
 
 	private String uploadAsOwner(byte[] bytes) {
-		mvc.post().uri("/write/images").multipart().file(file("photo.jpg", bytes)).with(csrf())
+		mvc.post().uri("/write/images/add").multipart().file(file("photo.jpg", bytes)).with(csrf())
 			.with(user("owner").roles("OWNER")).exchange();
 		return onlyName();
 	}
 
 	private String upload(byte[] bytes) {
-		mvc.post().uri("/write/images").multipart().file(file("photo.jpg", bytes)).with(csrf()).exchange();
+		mvc.post().uri("/write/images/add").multipart().file(file("photo.jpg", bytes)).with(csrf()).exchange();
 		return onlyName();
+	}
+
+	private long postId(String slug) {
+		return jdbc.sql("select id from post where slug = ?").param(slug).query(Long.class).single();
 	}
 
 	private String onlyName() {

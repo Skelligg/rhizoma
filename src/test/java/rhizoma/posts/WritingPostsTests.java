@@ -86,10 +86,17 @@ class WritingPostsTests {
 
 		assertThat(mvc.get().uri("/write/posts")).hasStatusOk()
 			.bodyText()
-			.contains("An unfinished post")
-			.contains("draft")
-			.contains("On seams")
-			.contains("/write/posts/" + id("on-seams") + "/edit");
+			.containsSubsequence("<details class=\"fold\" open", "Published (1)</summary>",
+					"/write/posts/" + id("on-seams") + "/edit", "On seams", "1 January 2026", "</details>",
+					"<details class=\"fold\" open", "Drafts (1)</summary>", "An unfinished post", "</details>");
+	}
+
+	@Test
+	@WithMockUser(roles = "OWNER")
+	void listLeavesOutAGroupWithNothingInIt() {
+		PostFixtures.published(jdbc, "on-seams", "On seams", "b", Instant.parse("2026-01-01T09:00:00Z"));
+
+		assertThat(mvc.get().uri("/write/posts")).bodyText().contains("Published (1)").doesNotContain("Drafts (");
 	}
 
 	@Test
@@ -185,13 +192,12 @@ class WritingPostsTests {
 
 	@Test
 	@WithMockUser(roles = "OWNER")
-	void editorOffersAnImageButtonAndKeepsTheLinkForPagesWithoutScripts() {
+	void editorOffersAnImageButton() {
 		assertThat(mvc.get().uri("/write/posts/new")).hasStatusOk()
 			.bodyText()
 			.contains("Add an image")
 			.contains("data-upload=\"/write/images/add\"")
-			.contains("/js/editor.js")
-			.contains("href=\"/write/images\"");
+			.contains("/js/editor.js");
 	}
 
 	@Test
