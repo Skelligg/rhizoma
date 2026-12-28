@@ -54,6 +54,17 @@ class OwnerAccessTests {
 	}
 
 	@Test
+	@WithMockUser(username = "owner", roles = "OWNER")
+	void deskKeepsEverythingAboutPostsBehindOneLink() {
+		assertThat(mvc.get().uri("/write")).bodyText()
+			.containsSubsequence("<details", "<summary>Posts</summary>", "href=\"/write/posts\">All posts</a>",
+					"href=\"/write/posts/new\">Write a new post</a>",
+					"href=\"/write/import\">Import from Obsidian</a>", "href=\"/write/images\">Images</a>",
+					"</details>", "href=\"/write/comments\">Comments</a>", "href=\"/write/views\">Stats</a>",
+					"href=\"/\">Site</a>");
+	}
+
+	@Test
 	void ownerSignsInWithTheConfiguredPassword() {
 		MvcTestResult result = login("10.0.0.1", "a-long-test-password");
 
