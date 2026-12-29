@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* Shown for every error. Someone who opens /error directly has caused none, and Spring calls that 999. */-->
+<th:block th:with="code=${status == 999 ? 500 : status}">
+<th:block th:with="title=${code == 400 ? 'Bad request' : code == 403 ? 'Forbidden' : code == 404 ? 'Not found' : code == 405 ? 'Method not allowed' : code == 413 ? 'Too large' : code >= 500 ? 'Server error' : 'Error'}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title th:text="|${title} · rhizoma|">Not found · rhizoma</title>
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+	<main>
+		<h1 th:text="|${code} ${title}|">404 Not found</h1>
+		<th:block th:switch="${code}">
+		<p th:case="400">Something is wrong with this address.</p>
+		<p th:case="403">You are not allowed to do this.</p>
+		<p th:case="404">There is no page at this address.</p>
+		<p th:case="405">This address cannot be opened directly.</p>
+		<p th:case="413">What you sent is too large.</p>
+		<p th:case="*" th:text="${code >= 500 ? 'Something went wrong. Please try again later.' : 'Something went wrong.'}">Something went wrong.</p>
+		</th:block>
+	</main>
+	<footer>
+		<a th:href="@{/}">All posts</a>
+	</footer>
+</body>
+</th:block>
+</th:block>
+</html>
