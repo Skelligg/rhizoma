@@ -6,6 +6,7 @@
 	<meta name="robots" content="noindex">
 	<title th:text="|Your comment · ${post.title()} · rhizoma|">Your comment · rhizoma</title>
 	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<th:block th:replace="~{pages/icons :: tags}"></th:block>
 </head>
 <body>
 	<main class="comments">

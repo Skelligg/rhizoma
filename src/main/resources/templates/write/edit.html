@@ -6,6 +6,7 @@
 	<meta name="robots" content="noindex">
 	<title th:text="${post == null ? 'New post · rhizoma' : 'Editing ' + post.title() + ' · rhizoma'}">New post · rhizoma</title>
 	<link rel="stylesheet" th:href="@{/css/site.css}">
+	<th:block th:replace="~{pages/icons :: tags}"></th:block>
 	<script th:src="@{/js/editor.js}" defer></script>
 </head>
 <body>
